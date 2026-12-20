@@ -1532,12 +1532,57 @@
       z-index: 160;
     }
 
+    @keyframes aboutAttention {
+
+      0%,
+      72%,
+      100% {
+        transform: rotate(0deg) scale(1);
+        box-shadow: 0 0 0 0 rgba(159, 122, 234, 0.55);
+      }
+
+      76% {
+        transform: rotate(-12deg) scale(1.1);
+        box-shadow: 0 0 14px 4px rgba(159, 122, 234, 0.75);
+      }
+
+      80% {
+        transform: rotate(12deg) scale(1.12);
+      }
+
+      84% {
+        transform: rotate(-8deg) scale(1.08);
+      }
+
+      88% {
+        transform: rotate(6deg) scale(1.04);
+      }
+
+      92% {
+        transform: rotate(0deg) scale(1);
+        box-shadow: 0 0 0 8px rgba(159, 122, 234, 0);
+      }
+    }
+
     .about-icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       padding: 0;
       justify-content: center;
       font-weight: bold;
+      border-color: var(--accent);
+      background: #faf5ff;
+      color: #553c9a;
+    }
+
+    .about-icon-btn.unread-pulse {
+      animation: aboutAttention 4.2s ease-in-out infinite;
+    }
+
+    .about-icon-btn:hover {
+      animation: none;
+      transform: scale(1.1);
+      box-shadow: 0 0 16px rgba(159, 122, 234, 0.8);
     }
 
     .mobile-menu-btn {
@@ -2521,7 +2566,7 @@
       <h2 style="font-size: 25px; text-align: center; color: #553c9a;">О проекте и зачем он создан</h2>
 
       <p>Привет! Я создала этот сайт ради структуризации и систематизации всего, что мне действительно нравится и чего
-        хочется — чтобы больше не приходилось мучительно вспоминать идеи в последний момент и объяснять всё в долгих
+        хочется — чтобы больше не пнадо было вспоминать идеи в последний момент и объяснять всё в долгих
         оговорках про стоимость или габариты.</p>
 
       <p>Здесь можно планировать как что-то на глобальное будущее, так и мелочи, которые можно заказать с маркетплейса
@@ -2621,7 +2666,15 @@
       requestAnimationFrame(step);
     }
 
+    if (!localStorage.getItem('wishlist_about_read')) {
+      const aboutBtn = document.getElementById('navAboutBtn');
+      if (aboutBtn) aboutBtn.classList.add('unread-pulse');
+    }
+
     function openAboutModal() {
+      localStorage.setItem('wishlist_about_read', '1');
+      const aboutBtn = document.getElementById('navAboutBtn');
+      if (aboutBtn) aboutBtn.classList.remove('unread-pulse');
       const modal = document.getElementById('aboutProjectModal');
       if (modal) {
         modal.style.display = 'flex';

@@ -235,13 +235,18 @@
     }
 
     .tastes-hint-badge {
-      font-size: 13px;
-      padding: 2px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.2;
+      padding: 4px 12px;
       border-radius: 999px;
-      background: #faf5ff;
-      border: 1.5px dashed var(--accent);
-      color: #6b46c1;
-      animation: tasteHintGlow 2.8s ease-in-out infinite;
+      background: rgba(250, 245, 255, 0.65);
+      border: 1px dashed rgba(159, 122, 234, 0.55);
+      color: #7c689c;
+      opacity: 0.8;
     }
 
     .tastes-row.hint-active .taste-poster:first-child img {
@@ -2040,13 +2045,13 @@
       }
 
       .top-nav-left {
-        top: 52px !important;
-        padding-bottom: 8px !important;
+        top: 50px !important;
+        padding-bottom: 6px !important;
       }
 
       .top-nav-right {
-        top: 186px !important;
-        padding-top: 8px !important;
+        top: 140px !important;
+        padding-top: 6px !important;
       }
 
       .auth-btn {
@@ -3107,8 +3112,8 @@
         if (!localStorage.getItem('wishlist_tastes_tried') && tastes.length > 0) {
           const hintBadge = document.getElementById('tastesHintBadge');
           if (hintBadge) {
-            hintBadge.textContent = window.innerWidth <= 820 ? '✨ нажми на карточку' : '✨ наведи на карточку';
-            hintBadge.style.display = 'inline-block';
+            hintBadge.textContent = window.innerWidth <= 820 ? 'нажми на карточку' : 'наведи на карточку';
+            hintBadge.style.display = 'inline-flex';
           }
           container.classList.add('hint-active');
 

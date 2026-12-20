@@ -3585,22 +3585,24 @@
             sheet: currentSheet,
             row: rowNum,
             user_id: CURRENT_USER_ID,
-            booked_by: nextBookedBy
+            booked_by: bookerValue
           })
         });
         const bookData = await res.json();
         if (bookData && bookData.error) {
           alert(bookData.error);
+          if (shouldBook) {
+            localStorage.removeItem(myBookingKey);
+            removeMyBookingRecord(CURRENT_USER_ID, currentSheet, rowNum);
+          }
           sessionStorage.removeItem('wishlist_bundle_' + CURRENT_USER_ID);
           window.__ALL_DATA_BUNDLE = null;
           allDataPromise = null;
           await loadSheetItems(currentSheet, true);
+          updateBookingsButton();
           return;
         }
-        const result = await res.json();
-        if (result.error) {
-          alert('Таблица вернула ошибку: ' + result.error);
-        }
+        sessionStorage.removeItem('wishlist_bundle_' + CURRENT_USER_ID);
       } catch (err) {
         alert('Ошибка при бронировании: ' + err);
       }

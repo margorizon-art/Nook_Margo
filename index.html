@@ -1647,15 +1647,29 @@
       }
 
       .top-nav-left {
-        top: 52px;
+        top: 50px;
         border-radius: 16px 16px 0 0;
         border-bottom: none;
+        padding-bottom: 4px;
       }
 
       .top-nav-right {
-        top: 166px;
+        top: 164px;
         border-radius: 0 0 16px 16px;
         border-top: 1px dashed #cbd5e1;
+        padding-top: 6px;
+      }
+
+      .auth-btn {
+        font-size: 13px;
+        line-height: 1.25;
+        text-align: left;
+      }
+
+      .vision-items .v-card,
+      .vision-items>div {
+        font-size: 13px !important;
+        line-height: 1.15 !important;
       }
 
       body.mobile-nav-open .top-nav-left,
@@ -1909,6 +1923,7 @@
     @media (min-width: 821px) {
       body {
         zoom: 0.9;
+        min-height: calc(100vh / 0.9);
       }
     }
   </style>
@@ -2108,7 +2123,7 @@
         </div>
 
         <div style="font-size: 14px; color: #555;">Выберите обои для фона:
-          <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
             <img src="bg.jpg" class="reg-bg-preset active" onclick="selectPresetBg('bg.jpg', this)"
               style="width: 54px; height: 38px; border-radius: 10px; object-fit: cover; cursor: pointer; border: 2.5px solid #9f7aea;">
             <img src="bg1.jpg" class="reg-bg-preset" onclick="selectPresetBg('bg1.jpg', this)"
@@ -2117,6 +2132,11 @@
               style="width: 54px; height: 38px; border-radius: 10px; object-fit: cover; cursor: pointer; border: 2px solid transparent;">
             <img src="bg3.jpg" class="reg-bg-preset" onclick="selectPresetBg('bg3.jpg', this)"
               style="width: 54px; height: 38px; border-radius: 10px; object-fit: cover; cursor: pointer; border: 2px solid transparent;">
+            <button type="button" onclick="document.getElementById('regCustomBgFile').click()"
+              style="height: 38px; padding: 0 12px; border-radius: 999px; border: 1.5px dashed #9f7aea; background: #faf5ff; color: #6b46c1; font-family: inherit; font-size: 13px; cursor: pointer;">+
+              Свой фон</button>
+            <input type="file" id="regCustomBgFile" accept="image/*" style="display: none;"
+              onchange="uploadRegCustomBg(this.files[0])">
           </div>
           <span id="regBgStatus" style="font-size: 13px; color: #6b46c1; display: block; margin-top: 4px;">Выбраны
             стандартные обои 1</span>
@@ -2373,8 +2393,19 @@
           style="display: none; flex-direction: column; gap: 8px; margin-top: 10px; padding: 12px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px;">
           <textarea id="feedbackText" rows="3" maxlength="2000" placeholder="Опишите проблему или идею..."
             style="width: 100%; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 15px; resize: vertical;"></textarea>
-          <button type="button" id="sendFeedbackBtn" onclick="submitFeedback()"
-            style="align-self: flex-end; background: var(--accent); color: white; border: none; border-radius: 999px; padding: 6px 16px; font-family: inherit; font-size: 15px; cursor: pointer;">Отправить</button>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" onclick="document.getElementById('feedbackFilesInput').click()"
+                style="background: #ffffff; color: #6b46c1; border: 1.5px dashed #9f7aea; border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 13px; cursor: pointer;">+
+                Скриншот</button>
+              <input type="file" id="feedbackFilesInput" accept="image/*" multiple style="display: none;"
+                onchange="uploadFeedbackImages(this.files)">
+              <span id="feedbackImgStatus" style="font-size: 12px; color: #64748b;"></span>
+            </div>
+            <button type="button" id="sendFeedbackBtn" onclick="submitFeedback()"
+              style="background: var(--accent); color: white; border: none; border-radius: 999px; padding: 6px 16px; font-family: inherit; font-size: 15px; cursor: pointer;">Отправить</button>
+          </div>
+          <div id="feedbackPreviewRow" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
         </div>
       </div>
     </div>
@@ -3577,7 +3608,12 @@
       }
 
       btnEl.disabled = true;
-      btnEl.textContent = ' Сохраняю...';
+      btnEl.textContent = '✓ Добавлено себе';
+      btnEl.style.background = '#e6fffa';
+      btnEl.style.color = '#234e52';
+      btnEl.style.borderColor = '#81e6d9';
+
+      sessionStorage.removeItem('wishlist_bundle_' + myUserId);
 
       try {
         const res = await fetch(SCRIPT_URL, {
@@ -3591,20 +3627,23 @@
           })
         });
         const result = await res.json();
-        if (result.error) {
+        if (result && result.error) {
           alert('Ошибка: ' + result.error);
           btnEl.disabled = false;
-          btnEl.textContent = ' Тоже хочу';
+          btnEl.textContent = 'Тоже хочу';
+          btnEl.style.background = '#faf5ff';
+          btnEl.style.color = '#6b46c1';
+          btnEl.style.borderColor = '#d6bcfa';
           return;
         }
-        btnEl.textContent = ' Добавлено себе';
-        btnEl.style.background = '#e6fffa';
-        btnEl.style.color = '#234e52';
-        btnEl.style.borderColor = '#81e6d9';
+        sessionStorage.removeItem('wishlist_bundle_' + myUserId);
       } catch (err) {
         alert('Ошибка при копировании: ' + err);
         btnEl.disabled = false;
-        btnEl.textContent = ' Тоже хочу';
+        btnEl.textContent = 'Тоже хочу';
+        btnEl.style.background = '#faf5ff';
+        btnEl.style.color = '#6b46c1';
+        btnEl.style.borderColor = '#d6bcfa';
       }
     }
 
@@ -3847,14 +3886,38 @@
       box.style.display = box.style.display === 'none' ? 'flex' : 'none';
     }
 
+    let feedbackUploadedUrls = [];
+
+    async function uploadFeedbackImages(files) {
+      if (!files || files.length === 0) return;
+      const st = document.getElementById('feedbackImgStatus');
+      const preview = document.getElementById('feedbackPreviewRow');
+      if (st) st.textContent = 'Загружаю скриншот...';
+      for (const file of files) {
+        try {
+          const url = await uploadImageToImgBB(file);
+          feedbackUploadedUrls.push(url);
+          if (preview) {
+            const img = document.createElement('img');
+            img.src = fixImgUrl(url);
+            img.style.cssText = 'width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1.5px solid #cbd5e1;';
+            preview.appendChild(img);
+          }
+        } catch (e) { }
+      }
+      if (st) st.textContent = feedbackUploadedUrls.length > 0 ? `Прикреплено: ${feedbackUploadedUrls.length}` : 'Ошибка загрузки';
+    }
+
     async function submitFeedback() {
-      const txtEl = document.getElementById('feedbackText');
-      const btn = document.getElementById('sendFeedbackBtn');
-      const msg = txtEl.value.trim();
-      if (!msg) {
-        alert('Напишите текст сообщения!');
+      const textEl = document.getElementById('feedbackText');
+      const rawText = textEl ? textEl.value.trim() : '';
+      if (!rawText && feedbackUploadedUrls.length === 0) {
+        alert('Напишите сообщение или прикрепите скриншот перед отправкой!');
         return;
       }
+      const text = feedbackUploadedUrls.length > 0
+        ? `${rawText}\n\nСкриншоты:\n${feedbackUploadedUrls.join('\n')}`.trim()
+        : rawText;
 
       const acc = getLoggedInAccount();
       const fromUser = acc ? `${acc.name} (${acc.user_id})` : 'Гость';
@@ -3874,7 +3937,10 @@
           })
         });
         alert('Спасибо! Сообщение отправлено.');
-        txtEl.value = '';
+        textEl.value = '';
+        feedbackUploadedUrls = [];
+        document.getElementById('feedbackPreviewRow').innerHTML = '';
+        document.getElementById('feedbackImgStatus').textContent = '';
         document.getElementById('feedbackFormBox').style.display = 'none';
       } catch (err) {
         alert('Ошибка отправки: ' + err);
@@ -4464,8 +4530,9 @@
           alert('Не удалось отправить: ' + result.error);
           return;
         }
+        sessionStorage.removeItem('wishlist_bundle_' + CURRENT_USER_ID);
         alert('Предложение отправлено владельцу страницы!');
-        closeSuggestGiftModal();
+        closeSuggestGiftModal();;
       } catch (err) {
         alert('Ошибка отправки: ' + err);
       } finally {
@@ -4495,9 +4562,28 @@
       } catch (e) { }
     }
 
-    function openInboxSuggestionsModal() {
+    async function openInboxSuggestionsModal() {
       if (!getSavedPassword()) return;
       const box = document.getElementById('inboxSuggestionsContent');
+      const modal = document.getElementById('inboxSuggestionsModal');
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+      }
+      if (inboxSuggestionsCache.length === 0 && box) {
+        box.innerHTML = '<p style="text-align: center; color: #64748b;">Загружаю предложения...</p>';
+      }
+      try {
+        const freshRows = await fetchSheetFast('Suggestions', true);
+        if (Array.isArray(freshRows)) {
+          inboxSuggestionsCache = freshRows;
+          const badge = document.getElementById('suggestCountBadge');
+          if (badge) {
+            badge.textContent = inboxSuggestionsCache.length;
+            badge.style.display = inboxSuggestionsCache.length > 0 ? 'inline-block' : 'none';
+          }
+        }
+      } catch (e) { }
 
       const escHtml = (str) => String(str || '')
         .replace(/&/g, '&amp;')
@@ -4547,10 +4633,6 @@
           `;
         }).join('');
       }
-
-      const modal = document.getElementById('inboxSuggestionsModal');
-      modal.style.display = 'flex';
-      modal.classList.add('open');
     }
 
     function closeInboxSuggestionsModal() {
@@ -5710,11 +5792,26 @@
       document.getElementById('regAvaStatus').textContent = 'Выбран готовый аватар';
     }
 
-    function selectPresetBg(filename, imgEl) {
-      selectedRegBg = filename;
-      document.querySelectorAll('.reg-bg-preset').forEach(el => el.style.border = '2px solid transparent');
-      imgEl.style.border = '2.5px solid #9f7aea';
-      document.getElementById('regBgStatus').textContent = 'Выбраны готовые обои';
+    function selectPresetBg(fileName, el) {
+      regSelectedBg = fileName;
+      document.querySelectorAll('.reg-bg-preset').forEach(img => img.style.border = '2px solid transparent');
+      if (el) el.style.border = '2.5px solid #9f7aea';
+      const st = document.getElementById('regBgStatus');
+      if (st) st.textContent = 'Выбраны стандартные обои';
+    }
+
+    async function uploadRegCustomBg(file) {
+      if (!file) return;
+      const st = document.getElementById('regBgStatus');
+      if (st) st.textContent = 'Загружаю свой фон...';
+      try {
+        const url = await uploadImageToImgBB(file);
+        regSelectedBg = url;
+        document.querySelectorAll('.reg-bg-preset').forEach(img => img.style.border = '2px solid transparent');
+        if (st) st.textContent = '✓ Свой фон загружен!';
+      } catch (e) {
+        if (st) st.textContent = 'Ошибка загрузки фона: ' + e;
+      }
     }
 
     async function uploadRegAvatar(file) {

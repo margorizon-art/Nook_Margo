@@ -220,6 +220,35 @@
       box-shadow: 0 8px 18px rgba(159, 122, 234, 0.35);
     }
 
+    @keyframes tasteHintGlow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(159, 122, 234, 0.45);
+        transform: translateY(0);
+      }
+
+      50% {
+        box-shadow: 0 0 12px 3px rgba(159, 122, 234, 0.55);
+        transform: translateY(-2px);
+      }
+    }
+
+    .tastes-hint-badge {
+      font-size: 13px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #faf5ff;
+      border: 1.5px dashed var(--accent);
+      color: #6b46c1;
+      animation: tasteHintGlow 2.8s ease-in-out infinite;
+    }
+
+    .tastes-row.hint-active .taste-poster:first-child img {
+      animation: tasteHintGlow 2.8s ease-in-out infinite;
+      border: 2px solid var(--accent);
+    }
+
     .taste-poster span {
       font-family: 'Excalifont', cursive;
       font-size: 16px;
@@ -1585,7 +1614,8 @@
       box-shadow: 0 0 16px rgba(159, 122, 234, 0.8);
     }
 
-    .mobile-menu-btn {
+    .mobile-menu-btn,
+    .mobile-about-pill {
       display: none;
     }
 
@@ -1972,8 +2002,34 @@
       }
 
       .vision-drawer,
-      .drawer-tab {
+      .drawer-tab,
+      #navAboutBtn {
         display: none !important;
+      }
+
+      .mobile-about-pill {
+        position: fixed;
+        top: 10px;
+        right: 54px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: #faf5ff;
+        border: 1.5px solid var(--accent);
+        color: #553c9a;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 165;
+        box-shadow: 0 3px 10px rgba(159, 122, 234, 0.25);
+      }
+
+      .mobile-about-pill.unread-pulse {
+        animation: aboutAttention 4.2s ease-in-out infinite;
       }
 
       .top-nav-left,
@@ -2044,7 +2100,10 @@
           </div>
 
           <div class="profile-tastes-block">
-            <p class="handwritten" style="font-size: 22px; margin-bottom: 6px;">Вкусы и интересы:</p>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+              <p class="handwritten" style="font-size: 22px; margin: 0;">Вкусы и интересы:</p>
+              <span id="tastesHintBadge" class="tastes-hint-badge" style="display: none;">✨ наведи на карточку</span>
+            </div>
             <div class="tastes-row" id="tastesRow"></div>
           </div>
         </div>
@@ -2106,6 +2165,8 @@
     <img src="margo-logo.png" alt="MARGO" class="margo-logo-img">
   </a>
 
+  <button type="button" class="mobile-about-pill" id="mobileAboutBtn" onclick="openAboutModal()" title="О проекте">✦ О
+    проекте</button>
   <button type="button" class="mobile-menu-btn" id="mobileMenuBtn"
     onclick="document.body.classList.toggle('mobile-nav-open')" title="Меню">☰</button>
 
@@ -2667,18 +2728,65 @@
     }
 
     if (!localStorage.getItem('wishlist_about_read')) {
-      const aboutBtn = document.getElementById('navAboutBtn');
-      if (aboutBtn) aboutBtn.classList.add('unread-pulse');
+      document.getElementById('navAboutBtn')?.classList.add('unread-pulse');
+      document.getElementById('mobileAboutBtn')?.classList.add('unread-pulse');
+
+      const loggedAcc = typeof getLoggedInAccount === 'function' ? getLoggedInAccount() : null;
+      if (loggedAcc && loggedAcc.user_id) {
+        fetch(`${SCRIPT_URL}?sheet=Users&t=${Date.now()}`)
+          .then(r => r.json())
+          .then(usersList => {
+            if (!Array.isArray(usersList)) return;
+            const me = usersList.find(u => String(u.user_id || '').trim().toLowerCase() === String(loggedAcc.user_id).trim().toLowerCase());
+            if (me && String(me.about_read || '').trim().toLowerCase() === 'true') {
+              markAboutAsReadEverywhere();
+            }
+          })
+          .catch(() => { });
+      }
     }
 
-    function openAboutModal() {
+    function markAboutAsReadEverywhere() {
       localStorage.setItem('wishlist_about_read', '1');
-      const aboutBtn = document.getElementById('navAboutBtn');
-      if (aboutBtn) aboutBtn.classList.remove('unread-pulse');
+      document.getElementById('navAboutBtn')?.classList.remove('unread-pulse');
+      document.getElementById('mobileAboutBtn')?.classList.remove('unread-pulse');
+    }
+
+    async function openAboutModal() {
+      const wasUnread = !localStorage.getItem('wishlist_about_read');
+      markAboutAsReadEverywhere();
+
       const modal = document.getElementById('aboutProjectModal');
       if (modal) {
         modal.style.display = 'flex';
         modal.classList.add('open');
+      }
+
+      const acc = typeof getLoggedInAccount === 'function' ? getLoggedInAccount() : null;
+      if (wasUnread && acc && acc.user_id) {
+        const pass = localStorage.getItem('wishlist_pass_' + acc.user_id) || '';
+        if (pass) {
+          try {
+            const usersRes = await fetch(`${SCRIPT_URL}?sheet=Users&t=${Date.now()}`);
+            const usersList = await usersRes.json();
+            const me = Array.isArray(usersList)
+              ? usersList.find(u => String(u.user_id || '').trim().toLowerCase() === String(acc.user_id).trim().toLowerCase())
+              : null;
+            if (me && me._row) {
+              fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                  action: 'updateItem',
+                  user_id: acc.user_id,
+                  password: pass,
+                  sheet: 'Users',
+                  row: me._row,
+                  data: { about_read: 'true' }
+                })
+              }).catch(() => { });
+            }
+          } catch (e) { }
+        }
       }
     }
 
@@ -2736,6 +2844,28 @@
       }
     }
 
+    function safeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeExternalUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '#';
+      const withProto = (!/^https?:\/\//i.test(s)) ? 'https://' + s : s;
+      try {
+        const parsed = new URL(withProto);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch (e) { }
+      return '#';
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const savedOwnId = localStorage.getItem('wishlist_my_user_id') || '';
     const savedOwnPass = savedOwnId ? (localStorage.getItem('wishlist_pass_' + savedOwnId) || '') : '';
@@ -2763,9 +2893,26 @@
     }
 
     try {
-      const cachedBundle = JSON.parse(sessionStorage.getItem('wishlist_bundle_' + CURRENT_USER_ID) || 'null');
+      const rawCached = sessionStorage.getItem('wishlist_bundle_' + CURRENT_USER_ID);
+      const cachedBundle = JSON.parse(rawCached || 'null');
       if (cachedBundle && typeof cachedBundle === 'object') {
         window.__ALL_DATA_BUNDLE = cachedBundle;
+        setTimeout(() => {
+          getAllDataBundle(true).then(freshBundle => {
+            if (!freshBundle || typeof freshBundle !== 'object' || freshBundle.error) return;
+            const freshStr = JSON.stringify(freshBundle);
+            if (freshStr !== rawCached) {
+              if (typeof loadUserProfile === 'function') loadUserProfile();
+              if (typeof loadTastes === 'function') loadTastes(false);
+              if (typeof loadStickers === 'function') loadStickers(false);
+              if (typeof loadNotes === 'function') loadNotes(false);
+              if (typeof loadVisionBoard === 'function') loadVisionBoard(false);
+              if (typeof loadSheetItems === 'function' && currentSheet) loadSheetItems(currentSheet, false);
+              if (typeof updateBookingsButton === 'function') updateBookingsButton();
+              if (typeof updateSuggestionsUI === 'function') updateSuggestionsUI();
+            }
+          }).catch(() => { });
+        }, 400);
       }
     } catch (e) { }
 
@@ -2956,6 +3103,26 @@
 
           container.appendChild(poster);
         });
+
+        if (!localStorage.getItem('wishlist_tastes_tried') && tastes.length > 0) {
+          const hintBadge = document.getElementById('tastesHintBadge');
+          if (hintBadge) {
+            hintBadge.textContent = window.innerWidth <= 820 ? '✨ нажми на карточку' : '✨ наведи на карточку';
+            hintBadge.style.display = 'inline-block';
+          }
+          container.classList.add('hint-active');
+
+          const dismissTastesHint = () => {
+            localStorage.setItem('wishlist_tastes_tried', '1');
+            if (hintBadge) hintBadge.style.display = 'none';
+            container.classList.remove('hint-active');
+          };
+
+          container.querySelectorAll('.taste-poster').forEach(p => {
+            p.addEventListener('mouseenter', dismissTastesHint, { once: true });
+            p.addEventListener('click', dismissTastesHint, { once: true });
+          });
+        }
 
         if (!window.__tastePopOutsideBound) {
           window.__tastePopOutsideBound = true;
@@ -3291,7 +3458,8 @@
           .split(/[\n,]+/)
           .map(s => s.trim())
           .filter(Boolean)
-          .map(u => (!u.startsWith('http://') && !u.startsWith('https://')) ? 'https://' + u : u);
+          .map(u => safeExternalUrl(u))
+          .filter(u => u !== '#');
 
         const favBadgeHtml = favPref
           ? `<span class="badge-fav" style="background: #f3e8ff; color: #6b46c1; border: 1.5px solid #d6bcfa; padding: 6px 14px; border-radius: 14px; font-size: 15px; line-height: 1.35;"> Любимое: ${favPref}</span>`

@@ -550,14 +550,35 @@
       overflow: visible;
     }
 
+    body.theme-dark .glass-card {
+      background: rgba(18, 18, 26, 0.84) !important;
+      color: #f8fafc !important;
+      border: 1.5px solid rgba(229, 62, 62, 0.38) !important;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(229, 62, 62, 0.22) !important;
+      backdrop-filter: blur(10px);
+    }
+
+    body.theme-dark .glass-card label,
+    body.theme-dark .glass-card span,
+    body.theme-dark .glass-card p,
+    body.theme-dark .glass-card h2,
+    body.theme-dark .glass-card h3 {
+      color: #f1f5f9 !important;
+    }
+
     body.theme-dark .glass-card input[type="text"],
     body.theme-dark .glass-card input[type="password"],
     body.theme-dark .glass-card input[type="date"],
     body.theme-dark .glass-card select,
     body.theme-dark .glass-card textarea {
-      background: rgba(30, 30, 46, 0.9) !important;
-      color: #f8fafc !important;
-      border-color: rgba(159, 122, 234, 0.45) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+      border-color: rgba(229, 62, 62, 0.4) !important;
+    }
+
+    body.theme-dark .glass-card input::placeholder,
+    body.theme-dark .glass-card textarea::placeholder {
+      color: rgba(226, 232, 240, 0.65) !important;
     }
 
     .form-island {
@@ -571,8 +592,18 @@
     }
 
     body.theme-dark .form-island {
-      background: rgba(30, 30, 46, 0.55);
-      border-color: rgba(159, 122, 234, 0.35);
+      background: rgba(255, 255, 255, 0.06) !important;
+      border-color: rgba(229, 62, 62, 0.35) !important;
+    }
+
+    body.theme-dark #fieldExtraPrefs.form-island {
+      background: rgba(159, 122, 234, 0.14) !important;
+      border-color: rgba(183, 148, 244, 0.45) !important;
+    }
+
+    body.theme-dark #fieldExcludeGroup.form-island {
+      background: rgba(229, 62, 62, 0.14) !important;
+      border-color: rgba(252, 129, 129, 0.45) !important;
     }
 
     .form-island-toggle {
@@ -2462,10 +2493,9 @@
           </div>
 
           <div id="fieldImage">
-            <p style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото подарка (файл или <b>Ctrl +
-                V</b>):</p>
+            <p style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото подарка:</p>
             <div
-              style="border: 2px dashed #9f7aea; border-radius: 14px; padding: 12px; text-align: center; background: rgba(250, 245, 255, 0.7); cursor: pointer;"
+              style="border: 2px dashed #9f7aea; border-radius: 14px; padding: 12px; text-align: center; background: rgba(250, 245, 255, 0.16); cursor: pointer;"
               onclick="document.getElementById('addFileInput').click()">
               <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
               <div id="previewGallery"
@@ -2479,7 +2509,7 @@
         <div id="fieldExtraPrefs" class="form-island"
           style="border-color: #d6bcfa; background: rgba(243, 232, 255, 0.45);">
           <button type="button" class="form-island-toggle" style="color: #6b46c1;"
-            onclick="const b = document.getElementById('favIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
+            onclick="var b1 = document.getElementById('favIslandBody'); var o1 = b1.style.display === 'flex'; b1.style.display = o1 ? 'none' : 'flex'; this.querySelector('span').textContent = o1 ? '＋' : '−';">
             <b>Любимое / предпочтения</b>
             <span style="font-size: 20px; line-height: 1;">＋</span>
           </button>
@@ -2492,7 +2522,7 @@
         <div id="fieldExcludeGroup" class="form-island"
           style="border-color: #feb2b2; background: rgba(255, 245, 245, 0.55);">
           <button type="button" class="form-island-toggle" style="color: #c53030;"
-            onclick="const b = document.getElementById('exIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
+            onclick="var b2 = document.getElementById('exIslandBody'); var o2 = b2.style.display === 'flex'; b2.style.display = o2 ? 'none' : 'flex'; this.querySelector('span').textContent = o2 ? '＋' : '−';">
             <b>Исключения и фото-антипримеры</b>
             <span style="font-size: 20px; line-height: 1;">＋</span>
           </button>
@@ -6729,22 +6759,44 @@
           <label>Название:<input type="text" id="ed_title" value="${esc(item.title)}" style="${inputStyle}"></label>
 
   <label>Описание:<textarea id="ed_note" rows="5" style="${inputStyle} min-height: 115px; line-height: 1.4; padding: 10px 12px; resize: vertical;">${esc(item.note)}</textarea></label>          
-   <label> Любимое / предпочтения:<input type="text" id="ed_fav_link" value="${esc(item.fav_link)}" style="${inputStyle}"></label>
-          <div style="display: flex; flex-direction: column; gap: 6px;">
-            <span>Ссылка-пример (до 3 ссылок):</span>
-            <input type="text" id="ed_link1" oninput="updateEditLinkInputs()" placeholder="Ссылка 1: https://..." style="${inputStyle}">
-            <input type="text" id="ed_link2" oninput="updateEditLinkInputs()" placeholder="Ссылка 2: https://..." style="display: none; ${inputStyle}">
-            <input type="text" id="ed_link3" placeholder="Ссылка 3: https://..." style="display: none; ${inputStyle}">
-          </div>
-          ${imgUploaderHtml()}
-          <label> Исключения:<input type="text" id="ed_exclude" value="${esc(item.exclude)}" style="${inputStyle}"></label>
-          <div>
-            <p style="font-size: 15px; color: #c53030; margin-bottom: 4px;"> Фото-антипримеры:</p>
-            <div style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: #fff5f5; cursor: pointer;" onclick="document.getElementById('editExFileInput').click()">
-              <span id="editExPasteStatus"> Нажмите сюда, чтобы добавить фото-антипример</span>
-              <div id="editExPreviewGallery" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+     <div class="form-island">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-weight: bold; font-size: 15px;">Ссылки на пример подарка (до 3 ссылок):</span>
+              <input type="text" id="ed_link1" oninput="updateEditLinkInputs()" placeholder="Ссылка 1: https://..." style="${inputStyle}">
+              <input type="text" id="ed_link2" oninput="updateEditLinkInputs()" placeholder="Ссылка 2: https://..." style="display: none; ${inputStyle}">
+              <input type="text" id="ed_link3" placeholder="Ссылка 3: https://..." style="display: none; ${inputStyle}">
             </div>
-            <input type="file" id="editExFileInput" accept="image/*" multiple style="display: none;" onchange="uploadExcludeFiles(this.files, 'editExPreviewGallery', 'editExPasteStatus')">
+            ${imgUploaderHtml()}
+          </div>
+
+          <div class="form-island" style="border-color: #d6bcfa; background: rgba(243, 232, 255, 0.35);">
+            <button type="button" class="form-island-toggle" style="color: #6b46c1;"
+              onclick="const b = document.getElementById('editFavIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
+              <b>Любимое / предпочтения</b>
+              <span style="font-size: 20px; line-height: 1;">${item.fav_link ? '−' : '＋'}</span>
+            </button>
+            <div id="editFavIslandBody" style="display: ${item.fav_link ? 'flex' : 'none'}; flex-direction: column; gap: 8px;">
+              <input type="text" id="ed_fav_link" value="${esc(item.fav_link)}" placeholder="Например: светлые оттенки, минимализм, конкретный бренд..." style="${inputStyle}">
+            </div>
+          </div>
+
+          <div class="form-island" style="border-color: #feb2b2; background: rgba(255, 245, 245, 0.4);">
+            <button type="button" class="form-island-toggle" style="color: #c53030;"
+              onclick="const b = document.getElementById('editExIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
+              <b>Исключения и фото-антипримеры</b>
+              <span style="font-size: 20px; line-height: 1;">${(item.exclude || item.exclude_image) ? '−' : '＋'}</span>
+            </button>
+            <div id="editExIslandBody" style="display: ${(item.exclude || item.exclude_image) ? 'flex' : 'none'}; flex-direction: column; gap: 10px;">
+              <input type="text" id="ed_exclude" value="${esc(item.exclude)}" placeholder="Например: без резких запахов, не тёмный цвет..." style="${inputStyle}">
+              <div>
+                <p style="font-size: 14px; color: #c53030; margin-bottom: 4px;">Фото-антипримеры (как точно не надо):</p>
+                <div style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: rgba(255, 255, 255, 0.14); cursor: pointer;" onclick="document.getElementById('editExFileInput').click()">
+                  <span id="editExPasteStatus"> Нажмите сюда, чтобы добавить фото-антипример</span>
+                  <div id="editExPreviewGallery" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+                </div>
+                <input type="file" id="editExFileInput" accept="image/*" multiple style="display: none;" onchange="uploadExcludeFiles(this.files, 'editExPreviewGallery', 'editExPasteStatus')">
+              </div>
+            </div>
           </div>
         `;
       } else if (sheet === 'Tastes') {

@@ -547,7 +547,47 @@
       border-radius: 20px;
       background-image: radial-gradient(#d6bcfa 1.2px, transparent 1.2px);
       background-size: 20px 20px;
-      overflow: hidden;
+      overflow: visible;
+    }
+
+    body.theme-dark .glass-card input[type="text"],
+    body.theme-dark .glass-card input[type="password"],
+    body.theme-dark .glass-card input[type="date"],
+    body.theme-dark .glass-card select,
+    body.theme-dark .glass-card textarea {
+      background: rgba(30, 30, 46, 0.9) !important;
+      color: #f8fafc !important;
+      border-color: rgba(159, 122, 234, 0.45) !important;
+    }
+
+    .form-island {
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      background: rgba(248, 250, 252, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    body.theme-dark .form-island {
+      background: rgba(30, 30, 46, 0.55);
+      border-color: rgba(159, 122, 234, 0.35);
+    }
+
+    .form-island-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 2px 0;
+      text-align: left;
     }
 
     .board-item {
@@ -2410,13 +2450,9 @@
             style="width: 100%; min-height: 115px; line-height: 1.4; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px; resize: vertical;"></textarea>
         </label>
 
-        <div id="fieldExtraPrefs" style="display: flex; flex-direction: column; gap: 10px;">
-          <label> Любимое / предпочтения (необязательно):
-            <input type="text" id="addFavLink" placeholder="Например: Bushido или Egoiste"
-              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-          </label>
+        <div class="form-island">
           <div id="fieldLink" style="display: flex; flex-direction: column; gap: 6px;">
-            <span>Ссылка-пример (до 3 ссылок):</span>
+            <span style="font-weight: bold; font-size: 15px;">Ссылки на пример подарка (до 3 ссылок):</span>
             <input type="text" id="addLink1" oninput="updateAddLinkInputs()" placeholder="Ссылка 1: https://..."
               style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
             <input type="text" id="addLink2" oninput="updateAddLinkInputs()" placeholder="Ссылка 2: https://..."
@@ -2424,37 +2460,57 @@
             <input type="text" id="addLink3" placeholder="Ссылка 3: https://..."
               style="display: none; width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
           </div>
-        </div>
 
-        <div id="fieldImage">
-          <p style="margin-bottom: 4px; font-size: 16px;">Картинка (файл или <b>Ctrl + V</b>):</p>
-          <div
-            style="border: 2px dashed #9f7aea; border-radius: 14px; padding: 12px; text-align: center; background: #faf5ff; cursor: pointer;"
-            onclick="document.getElementById('addFileInput').click()">
-            <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
-            <div id="previewGallery"
-              style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
-          </div>
-          <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
-            onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
-        </div>
-
-        <div id="fieldExcludeGroup" style="display: flex; flex-direction: column; gap: 10px;">
-          <label> Исключения (необязательно):
-            <input type="text" id="addExclude" placeholder="Например: Запах шоколада не нравится"
-              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-          </label>
-          <div>
-            <p style="margin-bottom: 4px; font-size: 15px; color: #c53030;"> Фото-антипримеры (необязательно):</p>
+          <div id="fieldImage">
+            <p style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото подарка (файл или <b>Ctrl +
+                V</b>):</p>
             <div
-              style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: #fff5f5; cursor: pointer;"
-              onclick="document.getElementById('addExFileInput').click()">
-              <span id="exPasteStatus"> Нажмите сюда или выберите файлы</span>
-              <div id="exPreviewGallery"
-                style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+              style="border: 2px dashed #9f7aea; border-radius: 14px; padding: 12px; text-align: center; background: rgba(250, 245, 255, 0.7); cursor: pointer;"
+              onclick="document.getElementById('addFileInput').click()">
+              <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
+              <div id="previewGallery"
+                style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
             </div>
-            <input type="file" id="addExFileInput" accept="image/*" multiple style="display: none;"
-              onchange="uploadExcludeFiles(this.files, 'exPreviewGallery', 'exPasteStatus')">
+            <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
+              onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
+          </div>
+        </div>
+
+        <div id="fieldExtraPrefs" class="form-island"
+          style="border-color: #d6bcfa; background: rgba(243, 232, 255, 0.45);">
+          <button type="button" class="form-island-toggle" style="color: #6b46c1;"
+            onclick="const b = document.getElementById('favIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
+            <b>Любимое / предпочтения</b>
+            <span style="font-size: 20px; line-height: 1;">＋</span>
+          </button>
+          <div id="favIslandBody" style="display: none; flex-direction: column; gap: 8px;">
+            <input type="text" id="addFavLink" placeholder="Например: светлые оттенки, минимализм, конкретный бренд..."
+              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #d6bcfa; font-family: inherit; font-size: 16px;">
+          </div>
+        </div>
+
+        <div id="fieldExcludeGroup" class="form-island"
+          style="border-color: #feb2b2; background: rgba(255, 245, 245, 0.55);">
+          <button type="button" class="form-island-toggle" style="color: #c53030;"
+            onclick="const b = document.getElementById('exIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
+            <b>Исключения и фото-антипримеры</b>
+            <span style="font-size: 20px; line-height: 1;">＋</span>
+          </button>
+          <div id="exIslandBody" style="display: none; flex-direction: column; gap: 10px;">
+            <input type="text" id="addExclude" placeholder="Например: без резких запахов, не тёмный цвет..."
+              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #feb2b2; font-family: inherit; font-size: 16px;">
+            <div>
+              <p style="margin-bottom: 4px; font-size: 14px; color: #c53030;">Фото-антипримеры (как точно не надо):</p>
+              <div
+                style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: rgba(255, 255, 255, 0.7); cursor: pointer;"
+                onclick="document.getElementById('addExFileInput').click()">
+                <span id="exPasteStatus"> Нажмите сюда или выберите файлы</span>
+                <div id="exPreviewGallery"
+                  style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+              </div>
+              <input type="file" id="addExFileInput" accept="image/*" multiple style="display: none;"
+                onchange="uploadExcludeFiles(this.files, 'exPreviewGallery', 'exPasteStatus')">
+            </div>
           </div>
         </div>
         <button id="saveItemBtn" onclick="submitNewItem()"
@@ -5372,11 +5428,12 @@
       let x = (e.clientX - boardRect.left - offsetX) / zoomFactor;
       let y = (e.clientY - boardRect.top - offsetY) / zoomFactor;
 
-      const maxX = Math.max(0, board.clientWidth - activeItem.offsetWidth);
-      const maxY = Math.max(0, board.clientHeight - activeItem.offsetHeight);
+      const pad = 18;
+      const maxX = Math.max(pad, board.clientWidth - activeItem.offsetWidth - pad);
+      const maxY = Math.max(pad, board.clientHeight - activeItem.offsetHeight - pad);
 
-      x = Math.max(0, Math.min(x, maxX));
-      y = Math.max(0, Math.min(y, maxY));
+      x = Math.max(pad, Math.min(x, maxX));
+      y = Math.max(pad, Math.min(y, maxY));
 
       activeItem.style.left = Math.round(x) + 'px';
       activeItem.style.top = Math.round(y) + 'px';

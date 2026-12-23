@@ -84,7 +84,6 @@
     .glass-card {
       background: var(--card-bg);
       color: var(--text-color);
-      backdrop-filter: blur(12px);
       border-radius: 24px;
       padding: 20px;
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
@@ -239,14 +238,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.2;
       padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(250, 245, 255, 0.65);
-      border: 1px dashed rgba(159, 122, 234, 0.55);
-      color: #7c689c;
-      opacity: 0.8;
+      background: #faf5ff;
+      border: 1.5px dashed #9f7aea;
+      color: #553c9a;
     }
 
     .tastes-row.hint-active .taste-poster:first-child img {
@@ -835,6 +833,7 @@
       color: #2d2a32;
       transform: rotate(1deg);
       overflow-y: auto;
+      white-space: pre-wrap;
     }
 
     .lined-paper::before {
@@ -2076,8 +2075,8 @@
 
   <div class="vision-drawer" id="visionDrawer">
     <div class="vision-content">
-      <h2 style="font-size: 26px;">Доска желаний <span style="font-size: 15px; color: #888;">(тяни мышкой, крути
-          колёсиком)</span></h2>
+      <h2 style="font-size: 26px;">Доска желаний <span id="visionBoardHint"
+          style="display: none; font-size: 15px; color: #888;">(тяни мышкой, крути колёсиком)</span></h2>
       <div class="vision-items" id="visionBoard"></div>
     </div>
     <div class="drawer-tab" onclick="document.getElementById('visionDrawer').classList.toggle('open')">
@@ -2736,19 +2735,21 @@
       document.getElementById('navAboutBtn')?.classList.add('unread-pulse');
       document.getElementById('mobileAboutBtn')?.classList.add('unread-pulse');
 
-      const loggedAcc = typeof getLoggedInAccount === 'function' ? getLoggedInAccount() : null;
-      if (loggedAcc && loggedAcc.user_id) {
-        fetch(`${SCRIPT_URL}?sheet=Users&t=${Date.now()}`)
-          .then(r => r.json())
-          .then(usersList => {
-            if (!Array.isArray(usersList)) return;
-            const me = usersList.find(u => String(u.user_id || '').trim().toLowerCase() === String(loggedAcc.user_id).trim().toLowerCase());
-            if (me && String(me.about_read || '').trim().toLowerCase() === 'true') {
-              markAboutAsReadEverywhere();
-            }
-          })
-          .catch(() => { });
-      }
+      setTimeout(() => {
+        const loggedAcc = typeof getLoggedInAccount === 'function' ? getLoggedInAccount() : null;
+        if (loggedAcc && loggedAcc.user_id && typeof SCRIPT_URL !== 'undefined') {
+          fetch(`${SCRIPT_URL}?sheet=Users&t=${Date.now()}`)
+            .then(r => r.json())
+            .then(usersList => {
+              if (!Array.isArray(usersList)) return;
+              const me = usersList.find(u => String(u.user_id || '').trim().toLowerCase() === String(loggedAcc.user_id).trim().toLowerCase());
+              if (me && String(me.about_read || '').trim().toLowerCase() === 'true') {
+                markAboutAsReadEverywhere();
+              }
+            })
+            .catch(() => { });
+        }
+      }, 0);
     }
 
     function markAboutAsReadEverywhere() {
@@ -3537,10 +3538,10 @@
 
         const dislikeBadgeHtml = (isDislike || favPref || excludePref || linkBadgeHtml)
           ? `<div class="item-meta" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
-              ${isDislike ? '<span class="badge-exclude"> Не дарить</span>' : ''}
               ${favBadgeHtml}
-              ${excludeBadgeHtml}
               ${linkBadgeHtml}
+              ${excludeBadgeHtml}
+              ${isDislike ? '<span class="badge-exclude"> Не дарить</span>' : ''}
             </div>`
           : '';
 
@@ -3775,9 +3776,9 @@
       if (shouldBook) {
         if (!confirm('Забронировать этот подарок, чтобы другие друзья знали, что его уже дарят?')) return;
         const showName = confirm(
-          `Показать Ваше имя (${actorAccount.name}) на карточке подарка?\n\n` +
-          `Нажмите «Да» — все увидят, что подарок забронировали Вы.\n` +
-          `Нажмите «Нет» — подарок останется сюрпризом («Забронировано»).`
+          `Указать Ваше имя (${actorAccount.name}) на карточке подарка?\n\n` +
+          `Нажмите «ОК» (или «Да») — имя будет видно на карточке.\n` +
+          `Нажмите «Отменить» (или «Нет») — подарок останется тайным сюрпризом.`
         );
         bookerValue = showName ? `${actorAccount.name}|${actorId}` : 'Забронировано другом';
       } else {
@@ -4629,7 +4630,7 @@
       const resBox = document.getElementById('friendSearchResults');
       if (!resBox) return;
       const q = String(rawQuery || '').trim();
-      if (q.length < 2) {
+      if (q.length < 1) {
         resBox.style.display = 'none';
         resBox.innerHTML = '';
         return;
@@ -5239,6 +5240,11 @@
           boardEl.appendChild(el);
         });
 
+        const boardHint = document.getElementById('visionBoardHint');
+        if (boardHint) {
+          boardHint.style.display = getSavedPassword() ? 'inline' : 'none';
+        }
+
         initBoardItems();
 
       } catch (err) {
@@ -5356,15 +5362,19 @@
 
     document.addEventListener('mousemove', (e) => {
       if (!activeItem) return;
+      const zoomFactor = (window.innerWidth > 820) ? 0.9 : 1;
       const boardRect = board.getBoundingClientRect();
-      let x = e.clientX - boardRect.left - offsetX;
-      let y = e.clientY - boardRect.top - offsetY;
+      let x = (e.clientX - boardRect.left - offsetX) / zoomFactor;
+      let y = (e.clientY - boardRect.top - offsetY) / zoomFactor;
 
-      x = Math.max(0, Math.min(x, boardRect.width - activeItem.offsetWidth));
-      y = Math.max(0, Math.min(y, boardRect.height - activeItem.offsetHeight));
+      const maxX = board.clientWidth - activeItem.offsetWidth + 10;
+      const maxY = board.clientHeight - activeItem.offsetHeight + 10;
 
-      activeItem.style.left = x + 'px';
-      activeItem.style.top = y + 'px';
+      x = Math.max(-15, Math.min(x, maxX));
+      y = Math.max(-10, Math.min(y, maxY));
+
+      activeItem.style.left = Math.round(x) + 'px';
+      activeItem.style.top = Math.round(y) + 'px';
     });
 
     document.addEventListener('mouseup', () => {

@@ -2415,22 +2415,6 @@
             <input type="text" id="addFavLink" placeholder="Например: Bushido или Egoiste"
               style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
           </label>
-          <label> Исключения (необязательно):
-            <input type="text" id="addExclude" placeholder="Например: Запах шоколада не нравится"
-              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-          </label>
-          <div>
-            <p style="margin-bottom: 4px; font-size: 15px; color: #c53030;"> Фото-антипримеры (необязательно):</p>
-            <div
-              style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: #fff5f5; cursor: pointer;"
-              onclick="document.getElementById('addExFileInput').click()">
-              <span id="exPasteStatus"> Нажмите сюда или выберите файлы</span>
-              <div id="exPreviewGallery"
-                style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
-            </div>
-            <input type="file" id="addExFileInput" accept="image/*" multiple style="display: none;"
-              onchange="uploadExcludeFiles(this.files, 'exPreviewGallery', 'exPasteStatus')">
-          </div>
           <div id="fieldLink" style="display: flex; flex-direction: column; gap: 6px;">
             <span>Ссылка-пример (до 3 ссылок):</span>
             <input type="text" id="addLink1" oninput="updateAddLinkInputs()" placeholder="Ссылка 1: https://..."
@@ -2453,6 +2437,25 @@
           </div>
           <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
             onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
+        </div>
+
+        <div id="fieldExcludeGroup" style="display: flex; flex-direction: column; gap: 10px;">
+          <label> Исключения (необязательно):
+            <input type="text" id="addExclude" placeholder="Например: Запах шоколада не нравится"
+              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+          </label>
+          <div>
+            <p style="margin-bottom: 4px; font-size: 15px; color: #c53030;"> Фото-антипримеры (необязательно):</p>
+            <div
+              style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: #fff5f5; cursor: pointer;"
+              onclick="document.getElementById('addExFileInput').click()">
+              <span id="exPasteStatus"> Нажмите сюда или выберите файлы</span>
+              <div id="exPreviewGallery"
+                style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+            </div>
+            <input type="file" id="addExFileInput" accept="image/*" multiple style="display: none;"
+              onchange="uploadExcludeFiles(this.files, 'exPreviewGallery', 'exPasteStatus')">
+          </div>
         </div>
         <button id="saveItemBtn" onclick="submitNewItem()"
           style="margin-top: 4px; background: #9f7aea; color: white; border: none; border-radius: 12px; padding: 11px; font-family: inherit; font-size: 19px; cursor: pointer;">
@@ -3742,7 +3745,7 @@
 
       const list = document.getElementById('itemsList');
       if (!window.__ALL_DATA_BUNDLE || forceFresh) {
-        list.innerHTML = '<div class="glass-card" style="text-align:center;">Загрузка...</div>';
+        list.innerHTML = '<div class="glass-card" style="text-align:center; opacity: 0.75; padding: 28px;">✨ Загружаю подборку...</div>';
       }
 
       try {
@@ -5242,7 +5245,9 @@
 
         const boardHint = document.getElementById('visionBoardHint');
         if (boardHint) {
-          boardHint.style.display = getSavedPassword() ? 'inline' : 'none';
+          const loggedId = String(localStorage.getItem('wishlist_my_user_id') || '').trim().toLowerCase();
+          const pageId = String(CURRENT_USER_ID || '').trim().toLowerCase();
+          boardHint.style.display = (loggedId && loggedId === pageId) ? 'inline' : 'none';
         }
 
         initBoardItems();
@@ -5367,11 +5372,11 @@
       let x = (e.clientX - boardRect.left - offsetX) / zoomFactor;
       let y = (e.clientY - boardRect.top - offsetY) / zoomFactor;
 
-      const maxX = board.clientWidth - activeItem.offsetWidth + 10;
-      const maxY = board.clientHeight - activeItem.offsetHeight + 10;
+      const maxX = Math.max(0, board.clientWidth - activeItem.offsetWidth);
+      const maxY = Math.max(0, board.clientHeight - activeItem.offsetHeight);
 
-      x = Math.max(-15, Math.min(x, maxX));
-      y = Math.max(-10, Math.min(y, maxY));
+      x = Math.max(0, Math.min(x, maxX));
+      y = Math.max(0, Math.min(y, maxY));
 
       activeItem.style.left = Math.round(x) + 'px';
       activeItem.style.top = Math.round(y) + 'px';
@@ -5663,6 +5668,8 @@
       const addTastesEl = document.getElementById('fieldAddTastes');
       if (addTastesEl) addTastesEl.style.display = ['Favorites', 'Wishes', 'Goals'].includes(sheet) ? 'flex' : 'none';
       document.getElementById('fieldExtraPrefs').style.display = ['Favorites', 'Wishes', 'Goals'].includes(sheet) ? 'flex' : 'none';
+      const excludeGroupEl = document.getElementById('fieldExcludeGroup');
+      if (excludeGroupEl) excludeGroupEl.style.display = ['Favorites', 'Wishes', 'Goals'].includes(sheet) ? 'flex' : 'none';
       document.getElementById('fieldDate').style.display = sheet === 'Notes' ? 'block' : 'none';
       document.getElementById('fieldBoardForm').style.display = sheet === 'VisionBoard' ? 'block' : 'none';
 
@@ -6664,7 +6671,15 @@
           ${editTastesHtml}
           <label>Название:<input type="text" id="ed_title" value="${esc(item.title)}" style="${inputStyle}"></label>
 
-  <label>Описание:<textarea id="ed_note" rows="5" style="${inputStyle} min-height: 115px; line-height: 1.4; padding: 10px 12px; resize: vertical;">${esc(item.note)}</textarea></label>          <label> Любимое / предпочтения:<input type="text" id="ed_fav_link" value="${esc(item.fav_link)}" style="${inputStyle}"></label>
+  <label>Описание:<textarea id="ed_note" rows="5" style="${inputStyle} min-height: 115px; line-height: 1.4; padding: 10px 12px; resize: vertical;">${esc(item.note)}</textarea></label>          
+   <label> Любимое / предпочтения:<input type="text" id="ed_fav_link" value="${esc(item.fav_link)}" style="${inputStyle}"></label>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span>Ссылка-пример (до 3 ссылок):</span>
+            <input type="text" id="ed_link1" oninput="updateEditLinkInputs()" placeholder="Ссылка 1: https://..." style="${inputStyle}">
+            <input type="text" id="ed_link2" oninput="updateEditLinkInputs()" placeholder="Ссылка 2: https://..." style="display: none; ${inputStyle}">
+            <input type="text" id="ed_link3" placeholder="Ссылка 3: https://..." style="display: none; ${inputStyle}">
+          </div>
+          ${imgUploaderHtml()}
           <label> Исключения:<input type="text" id="ed_exclude" value="${esc(item.exclude)}" style="${inputStyle}"></label>
           <div>
             <p style="font-size: 15px; color: #c53030; margin-bottom: 4px;"> Фото-антипримеры:</p>
@@ -6674,13 +6689,6 @@
             </div>
             <input type="file" id="editExFileInput" accept="image/*" multiple style="display: none;" onchange="uploadExcludeFiles(this.files, 'editExPreviewGallery', 'editExPasteStatus')">
           </div>
-         <div style="display: flex; flex-direction: column; gap: 6px;">
-            <span>Ссылка-пример (до 3 ссылок):</span>
-            <input type="text" id="ed_link1" oninput="updateEditLinkInputs()" placeholder="Ссылка 1: https://..." style="${inputStyle}">
-            <input type="text" id="ed_link2" oninput="updateEditLinkInputs()" placeholder="Ссылка 2: https://..." style="display: none; ${inputStyle}">
-            <input type="text" id="ed_link3" placeholder="Ссылка 3: https://..." style="display: none; ${inputStyle}">
-          </div>
-          ${imgUploaderHtml()}
         `;
       } else if (sheet === 'Tastes') {
         box.innerHTML = `

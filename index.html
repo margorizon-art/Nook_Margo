@@ -550,10 +550,10 @@
     }
 
     .layout {
-      max-width: 1540px;
+      max-width: 1620px;
       margin: 86px auto 0;
       display: grid;
-      grid-template-columns: 330px 1fr 220px;
+      grid-template-columns: 390px 1fr 220px;
       gap: 36px;
       align-items: start;
     }
@@ -629,14 +629,14 @@
     .stickers-col {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 16px;
-      row-gap: 20px;
+      column-gap: 22px;
+      row-gap: 30px;
       align-items: start;
       padding-top: 10px;
     }
 
     .stickers-col>.sticker-group:nth-child(even) {
-      transform: translateY(46px);
+      transform: translateY(58px);
     }
 
     .sticker-group {
@@ -649,9 +649,9 @@
 
     .sticker {
       background: var(--sticker-1);
-      padding: 12px 13px 14px;
+      padding: 15px 16px 17px;
       border-radius: 6px;
-      border-top: 10px solid rgba(0, 0, 0, 0.06);
+      border-top: 12px solid rgba(0, 0, 0, 0.06);
       aspect-ratio: 1 / 1;
       height: auto;
       width: 100%;
@@ -661,8 +661,8 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 16px;
-      line-height: 1.25;
+      font-size: 18px;
+      line-height: 1.28;
       box-shadow: 3px 7px 15px rgba(0, 0, 0, 0.22);
       transform: rotate(-2.5deg);
       transition: transform 0.2s;
@@ -680,43 +680,62 @@
     }
 
     .sticker-group .sticker.chained-top {
-      border-bottom-left-radius: 2px;
-      border-bottom-right-radius: 2px;
-      border-bottom: 1px dashed rgba(139, 109, 59, 0.35);
-      transform: rotate(-0.8deg);
+      position: relative;
+      z-index: 1;
+      transform: rotate(-3.2deg) translateX(-4px);
     }
 
     .sticker-group .sticker.chained-mid {
-      border-radius: 2px;
-      border-top: none;
-      border-bottom: 1px dashed rgba(139, 109, 59, 0.35);
-      transform: rotate(0.6deg);
+      position: relative;
+      z-index: 2;
+      margin-top: -18px;
+      transform: rotate(2.8deg) translateX(6px);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.16), 3px 7px 15px rgba(0, 0, 0, 0.22);
     }
 
     .sticker-group .sticker.chained-bottom {
-      border-top-left-radius: 2px;
-      border-top-right-radius: 2px;
-      border-top: none;
-      transform: rotate(-0.5deg);
+      position: relative;
+      z-index: 3;
+      margin-top: -18px;
+      transform: rotate(-2.4deg) translateX(-3px);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.16), 3px 7px 15px rgba(0, 0, 0, 0.22);
     }
 
     .sticker-polaroid {
-      background: #fffdf9;
-      padding: 8px 8px 10px 8px;
-      border-radius: 6px;
-      aspect-ratio: 1 / 1;
+      background: #f5f1ea;
+      padding: 10px 10px 36px 10px;
+      border-radius: 4px;
+      aspect-ratio: 1 / 1.16;
       height: auto;
       width: 100%;
       box-sizing: border-box;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
       transform: rotate(1.8deg);
       transition: transform 0.2s ease;
+      position: relative;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
       color: #2d2a32;
+    }
+
+    body.theme-dark .sticker-polaroid {
+      background: #14141c;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+    }
+
+    .sticker-polaroid-caption {
+      position: absolute;
+      bottom: 7px;
+      left: 10px;
+      right: 10px;
+      font-size: 14px;
+      line-height: 1.2;
+      text-align: center;
+      color: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .sticker-polaroid:hover,
@@ -732,17 +751,6 @@
       object-fit: cover;
       border-radius: 3px;
       display: block;
-    }
-
-    .sticker-polaroid-caption {
-      font-size: 13px;
-      line-height: 1.15;
-      text-align: center;
-      color: #2d2a32;
-      width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .vision-drawer {
@@ -2872,7 +2880,7 @@
         </div>
 
         <div class="add-col-right">
-          <div class="form-island">
+          <div id="fieldLinkIsland" class="form-island">
             <div id="fieldLink" style="display: flex; flex-direction: column; gap: 6px;">
               <span style="font-weight: bold; font-size: 15px;">Ссылки на пример подарка (до 3 ссылок):</span>
               <input type="text" id="addLink1" oninput="updateAddLinkInputs()" placeholder="Ссылка 1: https://..."
@@ -2882,19 +2890,20 @@
               <input type="text" id="addLink3" placeholder="Ссылка 3: https://..."
                 style="display: none; width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
             </div>
+          </div>
 
-            <div id="fieldImage">
-              <p style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото подарка:</p>
-              <div
-                style="border: 1px solid rgba(159, 122, 234, 0.35); border-radius: 14px; padding: 14px 12px; text-align: center; background: rgba(159, 122, 234, 0.1); cursor: pointer; transition: 0.2s;"
-                onclick="document.getElementById('addFileInput').click()">
-                <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
-                <div id="previewGallery"
-                  style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
-              </div>
-              <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
-                onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
+          <div id="fieldImage" class="form-island">
+            <p id="imageLabelText" style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото
+              подарка:</p>
+            <div
+              style="border: 1px solid rgba(159, 122, 234, 0.35); border-radius: 14px; padding: 14px 12px; text-align: center; background: rgba(159, 122, 234, 0.1); cursor: pointer; transition: 0.2s;"
+              onclick="document.getElementById('addFileInput').click()">
+              <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
+              <div id="previewGallery"
+                style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
             </div>
+            <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
+              onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
           </div>
 
           <div id="fieldExtraPrefs" class="form-island"
@@ -5836,14 +5845,18 @@
           const group = document.createElement('div');
           group.className = 'sticker-group';
 
-          const rawImg = String(item.image || '').split(',')[0].trim();
+          const rawImg = String(item.image || item.images || '').split(',')[0].trim();
           const caption = String(item.text || '').trim();
 
-          if (rawImg) {
+          if (rawImg && (rawImg.startsWith('http://') || rawImg.startsWith('https://') || rawImg.startsWith('data:'))) {
             const pol = document.createElement('div');
             pol.className = 'sticker-polaroid';
             const imgEl = document.createElement('img');
-            imgEl.src = fixImgUrl(rawImg);
+            imgEl.src = rawImg;
+            imgEl.onerror = function () {
+              this.onerror = null;
+              this.src = fixImgUrl(rawImg);
+            };
             imgEl.alt = caption || 'Снимок';
             imgEl.loading = 'lazy';
             pol.appendChild(imgEl);
@@ -6266,6 +6279,23 @@
       document.getElementById('fieldDate').style.display = sheet === 'Notes' ? 'block' : 'none';
       document.getElementById('fieldBoardForm').style.display = sheet === 'VisionBoard' ? 'block' : 'none';
 
+      const linkIslandEl = document.getElementById('fieldLinkIsland');
+      if (linkIslandEl) {
+        linkIslandEl.style.display = ['Favorites', 'Wishes', 'Goals'].includes(sheet) ? 'flex' : 'none';
+      }
+
+      const imgBoxEl = document.getElementById('fieldImage');
+      const imgLabelEl = document.getElementById('imageLabelText');
+      if (imgBoxEl) {
+        const showImg = sheet !== 'VisionBoard' || boardForm === 'photo';
+        imgBoxEl.style.display = showImg ? 'flex' : 'none';
+      }
+      if (imgLabelEl) {
+        imgLabelEl.textContent = sheet === 'Stickers'
+          ? 'Фото или GIF для полароида (необязательно):'
+          : 'Основные фото:';
+      }
+
       const albumWrap = document.getElementById('fieldExistingAlbum');
       if (sheet === 'Notes') {
         albumWrap.style.display = 'block';
@@ -6279,11 +6309,10 @@
         document.getElementById('fieldTitle').style.display = sheet === 'Stickers' ? 'none' : 'block';
       }
 
-      document.getElementById('fieldNote').style.display = sheet === 'VisionBoard' ? 'none' : 'block'; const showImg = sheet !== 'Stickers' && !(sheet === 'VisionBoard' && boardForm !== 'photo');
-      document.getElementById('fieldImage').style.display = showImg ? 'block' : 'none';
+      document.getElementById('fieldNote').style.display = sheet === 'VisionBoard' ? 'none' : 'block';
 
       document.getElementById('titleLabelText').textContent = sheet === 'Notes' ? 'Название нового альбома:' : (sheet === 'VisionBoard' ? 'Текст на карточке:' : 'Название:');
-      document.getElementById('noteLabelText').textContent = sheet === 'Stickers' ? 'Текст стикера:' : 'Описание / история:';
+      document.getElementById('noteLabelText').textContent = sheet === 'Stickers' ? 'Текст стикера или подпись к полароиду:' : 'Описание / история:';
     }
 
     let dragPhotoIndex = null;
@@ -7096,14 +7125,15 @@
       }
 
       const renderMiniCard = ({ item, idx }, isDis) => {
-        const thumb = String(item.image || item.images || '').split(',').map(s => fixImgUrl(s)).filter(Boolean)[0] || '';
+        const rawFirst = String(item.image || item.images || '').split(',').map(s => s.trim()).filter(Boolean)[0] || '';
+        const fixedFirst = rawFirst ? fixImgUrl(rawFirst) : '';
         const rawTitle = String(item.title || item.text || `Запись #${idx + 1}`).trim();
         const parentTag = (sheet === 'Goals' && item.parent_goal) ? `<span style="font-size: 12px; opacity: 0.75; display: block;">↳ ${item.parent_goal}</span>` : '';
 
         return `
           <div onclick="selectEditCardFromGrid(${idx})"
             style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid ${isDis ? 'rgba(229,62,62,0.45)' : 'rgba(159,122,234,0.35)'}; cursor: pointer; transition: 0.2s;">
-            ${thumb ? `<img src="${thumb}" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">` : `<div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(159,122,234,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0;">✦</div>`}
+            ${rawFirst ? `<img src="${rawFirst}" onerror="this.onerror=null; this.src='${fixedFirst}';" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">` : `<div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(159,122,234,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0;">✦</div>`}
             <div style="min-width: 0; flex: 1;">
               ${parentTag}
               <div style="font-weight: bold; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${rawTitle}</div>

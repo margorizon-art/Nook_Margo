@@ -553,7 +553,7 @@
       max-width: 1540px;
       margin: 86px auto 0;
       display: grid;
-      grid-template-columns: 245px 1fr 250px;
+      grid-template-columns: 330px 1fr 220px;
       gap: 36px;
       align-items: start;
     }
@@ -627,10 +627,90 @@
     }
 
     .stickers-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 14px;
+      row-gap: 20px;
+      align-items: start;
+      padding-top: 10px;
+    }
+
+    @media (max-width: 1180px) {
+      .stickers-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stickers-col>.sticker-group:nth-child(even) {
+      margin-top: 34px;
+    }
+
+    @media (max-width: 1180px) {
+      .stickers-col>.sticker-group:nth-child(even) {
+        margin-top: 0;
+      }
+    }
+
+    .sticker-group {
       display: flex;
       flex-direction: column;
-      gap: 22px;
-      margin-left: -10px;
+      gap: 0;
+    }
+
+    .sticker-group .sticker.chained-top {
+      border-bottom-left-radius: 3px;
+      border-bottom-right-radius: 3px;
+      border-bottom: 1px dashed rgba(139, 109, 59, 0.35);
+      transform: rotate(-0.8deg);
+    }
+
+    .sticker-group .sticker.chained-mid {
+      border-radius: 3px;
+      border-top: none;
+      border-bottom: 1px dashed rgba(139, 109, 59, 0.35);
+      transform: rotate(0.6deg);
+    }
+
+    .sticker-group .sticker.chained-bottom {
+      border-top-left-radius: 3px;
+      border-top-right-radius: 3px;
+      border-top: none;
+      transform: rotate(-0.5deg);
+    }
+
+    .sticker-polaroid {
+      background: #fffdf9;
+      padding: 10px 10px 16px 10px;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: rotate(1.8deg);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #2d2a32;
+    }
+
+    .sticker-polaroid:hover {
+      transform: rotate(0deg) scale(1.03);
+      z-index: 5;
+    }
+
+    .sticker-polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+
+    .sticker-polaroid-caption {
+      font-size: 16px;
+      line-height: 1.25;
+      text-align: center;
+      color: #2d2a32;
+      word-break: break-word;
     }
 
     .sticker {
@@ -5717,6 +5797,26 @@
 
     loadVisionBoard();
 
+    function splitStickerTextIntoChunks(rawText, maxChars = 115) {
+      const text = String(rawText || '').trim();
+      if (text.length <= maxChars) return [text];
+
+      const words = text.split(/\s+/);
+      const chunks = [];
+      let current = '';
+
+      words.forEach(word => {
+        if ((current + ' ' + word).trim().length <= maxChars) {
+          current = (current + ' ' + word).trim();
+        } else {
+          if (current) chunks.push(current);
+          current = word;
+        }
+      });
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
     async function loadStickers(forceFresh = false) {
       const container = document.getElementById('stickersCol');
 
@@ -5733,10 +5833,44 @@
         container.innerHTML = '';
 
         stickers.forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'sticker';
-          div.textContent = item.text || '';
-          container.appendChild(div);
+          const group = document.createElement('div');
+          group.className = 'sticker-group';
+
+          const rawImg = String(item.image || '').split(',')[0].trim();
+          const caption = String(item.text || '').trim();
+
+          if (rawImg) {
+            const pol = document.createElement('div');
+            pol.className = 'sticker-polaroid';
+            const imgEl = document.createElement('img');
+            imgEl.src = fixImgUrl(rawImg);
+            imgEl.alt = caption || 'Снимок';
+            imgEl.loading = 'lazy';
+            pol.appendChild(imgEl);
+
+            if (caption) {
+              const capEl = document.createElement('div');
+              capEl.className = 'sticker-polaroid-caption';
+              capEl.textContent = caption;
+              pol.appendChild(capEl);
+            }
+            group.appendChild(pol);
+          } else {
+            const chunks = splitStickerTextIntoChunks(caption, 115);
+            chunks.forEach((chunkText, idx) => {
+              const div = document.createElement('div');
+              div.className = 'sticker';
+              if (chunks.length > 1) {
+                if (idx === 0) div.classList.add('chained-top');
+                else if (idx === chunks.length - 1) div.classList.add('chained-bottom');
+                else div.classList.add('chained-mid');
+              }
+              div.textContent = chunkText;
+              group.appendChild(div);
+            });
+          }
+
+          container.appendChild(group);
         });
 
         fitStickersFont();
@@ -6319,8 +6453,9 @@
         rowData.y = 80;
         rowData.angle = 0;
       } else if (sheet === 'Stickers') {
-        rowData.order = document.querySelectorAll('#stickersCol .sticker').length + 1;
-        rowData.text = note;
+        rowData.text = note || title;
+        rowData.image = imagesStr;
+        rowData.order = Date.now();
       }
 
       try {
@@ -7449,9 +7584,9 @@
           ${imgUploaderHtml()}
         `;
       } else if (sheet === 'Stickers') {
-
         box.innerHTML = `
-          <label>Текст стикера:<textarea id="ed_text" rows="3" style="${inputStyle}">${item.text || ''}</textarea></label>
+          <label>Текст стикера или подпись к полароиду:<textarea id="ed_text" rows="3" style="${inputStyle}">${item.text || ''}</textarea></label>
+          ${imgUploaderHtml()}
         `;
       }
       renderEditGallery();

@@ -627,16 +627,16 @@
     }
 
     .stickers-col {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      column-gap: 14px;
-      row-gap: 18px;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+      row-gap: 20px;
       align-items: start;
       padding-top: 10px;
     }
 
     .stickers-col>.sticker-group:nth-child(even) {
-      transform: translateY(42px);
+      transform: translateY(46px);
     }
 
     .sticker-group {
@@ -644,20 +644,24 @@
       flex-direction: column;
       gap: 0;
       width: 100%;
+      min-width: 0;
     }
 
     .sticker {
       background: var(--sticker-1);
-      padding: 14px 14px 16px;
+      padding: 12px 13px 14px;
       border-radius: 6px;
-      border-top: 12px solid rgba(0, 0, 0, 0.06);
-      height: 168px;
+      border-top: 10px solid rgba(0, 0, 0, 0.06);
+      aspect-ratio: 1 / 1;
+      height: auto;
       width: 100%;
       box-sizing: border-box;
       overflow: hidden;
       display: flex;
       align-items: center;
-      font-size: 18px;
+      justify-content: center;
+      text-align: center;
+      font-size: 16px;
       line-height: 1.25;
       box-shadow: 3px 7px 15px rgba(0, 0, 0, 0.22);
       transform: rotate(-2.5deg);
@@ -698,9 +702,10 @@
 
     .sticker-polaroid {
       background: #fffdf9;
-      padding: 8px 8px 12px 8px;
+      padding: 8px 8px 10px 8px;
       border-radius: 6px;
-      height: 168px;
+      aspect-ratio: 1 / 1;
+      height: auto;
       width: 100%;
       box-sizing: border-box;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
@@ -3507,7 +3512,7 @@
         const albumsEl = document.getElementById('albumsCol');
         const visionEl = document.getElementById('visionDrawer');
 
-        if (stickersEl) stickersEl.style.display = showStickers ? 'flex' : 'none';
+        if (stickersEl) stickersEl.style.display = showStickers ? 'grid' : 'none';
         if (albumsEl) albumsEl.style.display = showAlbums ? 'flex' : 'none';
         if (visionEl) visionEl.style.display = showVision ? 'block' : 'none';
 

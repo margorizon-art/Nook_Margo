@@ -26,18 +26,18 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: linear-gradient(135deg, #fffdf9 0%, #f3e8ff 100%);
+      background: linear-gradient(135deg, #f8f5f0 0%, #ede4f7 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 14px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
     }
 
     body.theme-dark #appPreloader {
-      background: linear-gradient(135deg, #121216 0%, #1e1624 100%);
-      color: #f8fafc;
+      background: radial-gradient(circle at center, #111118 0%, #07070b 100%);
+      color: #f1f5f9;
     }
 
     #appPreloader.hidden {
@@ -50,24 +50,26 @@
       width: 118px;
       height: 118px;
       border-radius: 50%;
-      background: #ffffff;
+      background: #e6e2dc;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      border: 2.5px solid rgba(159, 122, 234, 0.45);
-      box-shadow: 0 10px 30px rgba(159, 122, 234, 0.25);
+      border: 2px solid rgba(159, 122, 234, 0.4);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
     }
 
     body.theme-dark .preloader-avatar-ring {
-      border-color: rgba(229, 62, 62, 0.55);
-      box-shadow: 0 10px 32px rgba(229, 62, 62, 0.28);
+      background: #d8d3cc;
+      border-color: rgba(229, 62, 62, 0.45);
+      box-shadow: 0 8px 28px rgba(229, 62, 62, 0.22);
     }
 
     .preloader-avatar-ring img {
       width: 96px;
       height: 96px;
       object-fit: contain;
+      mix-blend-mode: multiply;
     }
 
     @keyframes preloaderDotWave {
@@ -102,6 +104,50 @@
 
     .preloader-dots span:nth-child(3) {
       animation-delay: 0.4s;
+    }
+
+    @keyframes fabDraftBounce {
+
+      0%,
+      75%,
+      100% {
+        transform: translateY(0) scale(1);
+      }
+
+      82% {
+        transform: translateY(-7px) scale(1.06);
+      }
+
+      89% {
+        transform: translateY(0) scale(1);
+      }
+
+      94% {
+        transform: translateY(-3px) scale(1.03);
+      }
+    }
+
+    .fab-main-btn.has-drafts {
+      animation: fabDraftBounce 3.6s ease-in-out infinite;
+    }
+
+    .fab-draft-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #e53e3e;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
     }
 
     body {
@@ -2373,16 +2419,21 @@
     </p>
   </div>
   <script>
+    window.__preloaderShownAt = Date.now();
     if (localStorage.getItem('wishlist_last_theme') === 'dark') {
       document.body.classList.add('theme-dark');
     }
     function hideAppPreloader() {
-      var p = document.getElementById('appPreloader');
-      if (p && !p.classList.contains('hidden')) {
-        p.classList.add('hidden');
-      }
+      var elapsed = Date.now() - (window.__preloaderShownAt || 0);
+      var waitMore = Math.max(0, 1100 - elapsed);
+      setTimeout(function () {
+        var p = document.getElementById('appPreloader');
+        if (p && !p.classList.contains('hidden')) {
+          p.classList.add('hidden');
+        }
+      }, waitMore);
     }
-    setTimeout(hideAppPreloader, 5500);
+    setTimeout(hideAppPreloader, 6000);
   </script>
 
   <div class="vision-drawer" id="visionDrawer">
@@ -2610,8 +2661,25 @@
     <div class="fab-menu">
       <button class="fab-option" onclick="openAddModal()"> Добавить новое</button>
       <button class="fab-option" onmousedown="openEditModal()"> Обновить информацию</button>
+      <button class="fab-option" id="fabDraftsBtn" onclick="openDraftsModal()"> Черновики <span id="fabDraftsMenuCount"
+          style="font-weight:bold;"></span></button>
     </div>
-    <button class="fab-main-btn" onclick="document.getElementById('fabWrapper').classList.toggle('open')">+</button>
+    <button class="fab-main-btn" id="fabMainBtn"
+      onclick="document.getElementById('fabWrapper').classList.toggle('open')">
+      +
+      <span class="fab-draft-badge" id="fabDraftBadge">0</span>
+    </button>
+  </div>
+
+  <div class="photo-modal" id="draftsModal" onmousedown="if(event.target === this) closeDraftsModal()">
+    <div class="glass-card"
+      style="max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; position: relative; background: #fffdf9;">
+      <button class="modal-close" onclick="closeDraftsModal()">✕</button>
+      <h2 style="font-size: 25px; margin-bottom: 6px;">Черновики</h2>
+      <p style="font-size: 15px; opacity: 0.78; margin-bottom: 14px;">Сюда автоматически попадают незаконченные записи,
+        а также карточки, которые не успели сохраниться при случайном обновлении страницы или сбое интернета.</p>
+      <div id="draftsListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
   </div>
 
   <div class="photo-modal" id="addModal" onmousedown="if(event.target === this) closeAddModal()">
@@ -3239,19 +3307,35 @@
       const cachedBundle = JSON.parse(rawCached || 'null');
       if (cachedBundle && typeof cachedBundle === 'object') {
         window.__ALL_DATA_BUNDLE = cachedBundle;
+        const applyFreshBundleSmoothly = (freshBundle) => {
+          if (document.querySelector('.photo-modal.open')) {
+            setTimeout(() => applyFreshBundleSmoothly(freshBundle), 2500);
+            return;
+          }
+
+          const savedScrollY = window.scrollY;
+          const isSame = (key) => JSON.stringify(cachedBundle[key] || null) === JSON.stringify(freshBundle[key] || null);
+
+          if (!isSame('Users') && typeof loadUserProfile === 'function') loadUserProfile();
+          if (!isSame('Tastes') && typeof loadTastes === 'function') loadTastes(false);
+          if (!isSame('Stickers') && typeof loadStickers === 'function') loadStickers(false);
+          if (!isSame('Notes') && typeof loadNotes === 'function') loadNotes(false);
+          if (!isSame('VisionBoard') && typeof loadVisionBoard === 'function') loadVisionBoard(false);
+          if (currentSheet && !isSame(currentSheet) && typeof loadSheetItems === 'function') {
+            loadSheetItems(currentSheet, false);
+          }
+          if (typeof updateBookingsButton === 'function') updateBookingsButton();
+          if (typeof updateSuggestionsUI === 'function') updateSuggestionsUI();
+
+          requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+        };
+
         setTimeout(() => {
           getAllDataBundle(true).then(freshBundle => {
             if (!freshBundle || typeof freshBundle !== 'object' || freshBundle.error) return;
             const freshStr = JSON.stringify(freshBundle);
             if (freshStr !== rawCached) {
-              if (typeof loadUserProfile === 'function') loadUserProfile();
-              if (typeof loadTastes === 'function') loadTastes(false);
-              if (typeof loadStickers === 'function') loadStickers(false);
-              if (typeof loadNotes === 'function') loadNotes(false);
-              if (typeof loadVisionBoard === 'function') loadVisionBoard(false);
-              if (typeof loadSheetItems === 'function' && currentSheet) loadSheetItems(currentSheet, false);
-              if (typeof updateBookingsButton === 'function') updateBookingsButton();
-              if (typeof updateSuggestionsUI === 'function') updateSuggestionsUI();
+              applyFreshBundleSmoothly(freshBundle);
             }
           }).catch(() => { });
         }, 400);
@@ -5006,12 +5090,22 @@
       resBox.innerHTML = '<span style="font-size: 14px; color: #64748b; padding: 4px 8px;">Ищу...</span>';
       friendSearchTimer = setTimeout(async () => {
         try {
-          const r = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'searchUsers', query: q })
-          });
-          const data = await r.json();
-          const list = Array.isArray(data.users) ? data.users : [];
+          const cacheKey = 'wishlist_search_q_' + q.toLowerCase();
+          let list = null;
+          try {
+            const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+            if (Array.isArray(cached)) list = cached;
+          } catch (e) { }
+
+          if (!list) {
+            const r = await fetch(SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'searchUsers', query: q })
+            });
+            const data = await r.json();
+            list = Array.isArray(data.users) ? data.users : [];
+            try { sessionStorage.setItem(cacheKey, JSON.stringify(list)); } catch (e) { }
+          }
           if (list.length === 0) {
             resBox.innerHTML = '<span style="font-size: 14px; color: #64748b; padding: 4px 8px;">Никого не найдено</span>';
             return;
@@ -6236,10 +6330,12 @@
         });
         const result = await res.json();
         if (result && result.error) {
-          alert('Ошибка сохранения: ' + result.error);
+          saveCurrentFormToDrafts('Ошибка сервера: ' + result.error);
+          alert('Ошибка сохранения: ' + result.error + '\n\nЗапись сохранена в «Черновики», чтобы ничего не пропало!');
           return;
         }
 
+        clearActiveEditingDraft();
         closeAddModal();
         confirmListActual(true);
         sessionStorage.removeItem('wishlist_bundle_' + CURRENT_USER_ID);
@@ -6257,12 +6353,206 @@
         }
 
       } catch (err) {
-        alert('Ошибка сохранения: ' + err);
+        saveCurrentFormToDrafts('Сбой сети при отправке');
+        alert('Не удалось отправить из-за сбоя интернета.\n\nМы сохранили запись в «Черновики» — вы сможете дописать и опубликовать её позже!');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Сохранить';
       }
     }
+
+    let activeDraftId = null;
+
+    function getDraftsStorageKey() {
+      return 'wishlist_drafts_' + CURRENT_USER_ID;
+    }
+
+    function getSavedDraftsList() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getDraftsStorageKey()) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedDraftsList(list) {
+      try {
+        localStorage.setItem(getDraftsStorageKey(), JSON.stringify(list));
+      } catch (e) { }
+      updateDraftsBadgeUI();
+    }
+
+    function updateDraftsBadgeUI() {
+      const count = getSavedDraftsList().length;
+      const badge = document.getElementById('fabDraftBadge');
+      const mainBtn = document.getElementById('fabMainBtn');
+      const menuCount = document.getElementById('fabDraftsMenuCount');
+      if (badge) {
+        badge.textContent = String(count);
+        badge.style.display = count > 0 ? 'flex' : 'none';
+      }
+      if (mainBtn) {
+        mainBtn.classList.toggle('has-drafts', count > 0);
+      }
+      if (menuCount) {
+        menuCount.textContent = count > 0 ? `(${count})` : '';
+      }
+    }
+
+    function collectAddFormSnapshot() {
+      return {
+        sheet: document.getElementById('addTargetSheet')?.value || 'Favorites',
+        type: document.getElementById('addType')?.value || 'wish',
+        title: document.getElementById('addTitle')?.value || '',
+        note: document.getElementById('addNote')?.value || '',
+        fav_link: document.getElementById('addFavLink')?.value || '',
+        exclude: document.getElementById('addExclude')?.value || '',
+        link1: document.getElementById('addLink1')?.value || '',
+        link2: document.getElementById('addLink2')?.value || '',
+        link3: document.getElementById('addLink3')?.value || '',
+        customTag: document.getElementById('addCustomTag')?.value || '',
+        images: Array.isArray(uploadedUrls) ? [...uploadedUrls] : [],
+        excludeImages: Array.isArray(uploadedExcludeUrls) ? [...uploadedExcludeUrls] : []
+      };
+    }
+
+    function isSnapshotNonEmpty(snap) {
+      return Boolean(
+        snap.title.trim() ||
+        snap.note.trim() ||
+        snap.fav_link.trim() ||
+        snap.exclude.trim() ||
+        snap.link1.trim() ||
+        snap.images.length > 0 ||
+        snap.excludeImages.length > 0
+      );
+    }
+
+    function saveCurrentFormToDrafts(reasonText = '') {
+      const snap = collectAddFormSnapshot();
+      if (!isSnapshotNonEmpty(snap)) return;
+      const list = getSavedDraftsList();
+      const nowLabel = new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const draftObj = {
+        id: activeDraftId || ('draft_' + Date.now()),
+        updatedAt: nowLabel,
+        reason: reasonText,
+        data: snap
+      };
+      activeDraftId = draftObj.id;
+      const idx = list.findIndex(d => d.id === draftObj.id);
+      if (idx !== -1) list[idx] = draftObj;
+      else list.unshift(draftObj);
+      setSavedDraftsList(list);
+    }
+
+    function clearActiveEditingDraft() {
+      if (!activeDraftId) return;
+      const list = getSavedDraftsList().filter(d => d.id !== activeDraftId);
+      activeDraftId = null;
+      setSavedDraftsList(list);
+    }
+
+    function openDraftsModal() {
+      document.getElementById('fabWrapper')?.classList.remove('open');
+      const modal = document.getElementById('draftsModal');
+      const container = document.getElementById('draftsListContainer');
+      if (!modal || !container) return;
+
+      const list = getSavedDraftsList();
+      const sheetNames = {
+        Favorites: 'Любимое',
+        Wishes: 'Желания',
+        Goals: 'Цели',
+        Tastes: 'Вкусы',
+        Notes: 'Альбом',
+        VisionBoard: 'Доска желаний',
+        Stickers: 'Стикер'
+      };
+
+      if (list.length === 0) {
+        container.innerHTML = '<p style="opacity: 0.75; text-align: center; padding: 20px;">Черновиков пока нет — все записи успешно опубликованы.</p>';
+      } else {
+        container.innerHTML = list.map(d => {
+          const s = d.data || {};
+          const thumb = (s.images && s.images[0]) ? fixImgUrl(s.images[0]) : '';
+          const title = (s.title || '').trim() || 'Без названия';
+          const previewText = (s.note || '').trim().slice(0, 90);
+          const secLabel = sheetNames[s.sheet] || s.sheet || 'Раздел';
+          const reasonHtml = d.reason ? `<span style="font-size: 12px; color: #e53e3e; display: block;">⚠ ${d.reason}</span>` : '';
+          return `
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; border: 1.5px solid rgba(159,122,234,0.35);">
+              ${thumb ? `<img src="${thumb}" style="width: 58px; height: 58px; border-radius: 12px; object-fit: cover; flex-shrink: 0;">` : `<div style="width: 58px; height: 58px; border-radius: 12px; background: rgba(159,122,234,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size: 22px;">📝</div>`}
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 13px; opacity: 0.72;">${secLabel} • ${d.updatedAt || ''}</div>
+                <div style="font-weight: bold; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${title}</div>
+                ${previewText ? `<div style="font-size: 14px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${previewText}</div>` : ''}
+                ${reasonHtml}
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+                <button type="button" onclick="resumeDraftById('${d.id}')" style="background: var(--accent); color: white; border: none; border-radius: 10px; padding: 6px 12px; font-family: inherit; font-size: 14px; cursor: pointer;">Дополнить</button>
+                <button type="button" onclick="deleteDraftById('${d.id}')" style="background: none; border: 1px solid rgba(229,62,62,0.45); color: #e53e3e; border-radius: 10px; padding: 4px 10px; font-family: inherit; font-size: 13px; cursor: pointer;">Удалить</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeDraftsModal() {
+      document.getElementById('draftsModal')?.classList.remove('open');
+    }
+
+    function deleteDraftById(id) {
+      const list = getSavedDraftsList().filter(d => d.id !== id);
+      if (activeDraftId === id) activeDraftId = null;
+      setSavedDraftsList(list);
+      openDraftsModal();
+    }
+
+    function resumeDraftById(id) {
+      const draft = getSavedDraftsList().find(d => d.id === id);
+      if (!draft || !draft.data) return;
+      closeDraftsModal();
+      openAddModal();
+
+      const s = draft.data;
+      activeDraftId = draft.id;
+      const sheetSel = document.getElementById('addTargetSheet');
+      if (sheetSel) {
+        sheetSel.value = s.sheet || 'Favorites';
+        toggleAddFields();
+      }
+      if (document.getElementById('addType') && s.type) document.getElementById('addType').value = s.type;
+      if (document.getElementById('addTitle')) document.getElementById('addTitle').value = s.title || '';
+      if (document.getElementById('addNote')) document.getElementById('addNote').value = s.note || '';
+      if (document.getElementById('addFavLink')) document.getElementById('addFavLink').value = s.fav_link || '';
+      if (document.getElementById('addExclude')) document.getElementById('addExclude').value = s.exclude || '';
+      if (document.getElementById('addLink1')) document.getElementById('addLink1').value = s.link1 || '';
+      if (document.getElementById('addLink2')) document.getElementById('addLink2').value = s.link2 || '';
+      if (document.getElementById('addLink3')) document.getElementById('addLink3').value = s.link3 || '';
+      if (document.getElementById('addCustomTag')) document.getElementById('addCustomTag').value = s.customTag || '';
+      updateAddLinkInputs();
+
+      uploadedUrls = Array.isArray(s.images) ? [...s.images] : [];
+      uploadedExcludeUrls = Array.isArray(s.excludeImages) ? [...s.excludeImages] : [];
+      if (typeof renderAddPreviewGallery === 'function') renderAddPreviewGallery();
+      if (typeof renderExcludeGallery === 'function') renderExcludeGallery('exPreviewGallery');
+    }
+
+    let draftAutoSaveTimer = null;
+    document.getElementById('addModal')?.addEventListener('input', () => {
+      clearTimeout(draftAutoSaveTimer);
+      draftAutoSaveTimer = setTimeout(() => {
+        if (document.getElementById('addModal')?.classList.contains('open')) {
+          saveCurrentFormToDrafts('');
+        }
+      }, 900);
+    });
+    updateDraftsBadgeUI();
 
     function getSavedPassword() {
       return localStorage.getItem('wishlist_pass_' + CURRENT_USER_ID) || '';

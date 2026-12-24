@@ -22,6 +22,36 @@
       padding: 0;
     }
 
+    #appPreloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #fffdf9 0%, #f3e8ff 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    body.theme-dark #appPreloader {
+      background: linear-gradient(135deg, #121216 0%, #1e1624 100%);
+      color: #f8fafc;
+    }
+
+    #appPreloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #appPreloader img {
+      width: 110px;
+      height: auto;
+      object-fit: contain;
+    }
+
     body {
       font-family: 'Excalifont', cursive;
       background-color: #121216;
@@ -2282,6 +2312,22 @@
 
 
 <body>
+  <div id="appPreloader">
+    <img src="loader.gif" alt="Загрузка...">
+    <p style="font-size: 22px; letter-spacing: 0.5px;">Открываю уютный уголок...</p>
+  </div>
+  <script>
+    if (localStorage.getItem('wishlist_last_theme') === 'dark') {
+      document.body.classList.add('theme-dark');
+    }
+    function hideAppPreloader() {
+      var p = document.getElementById('appPreloader');
+      if (p && !p.classList.contains('hidden')) {
+        p.classList.add('hidden');
+      }
+    }
+    setTimeout(hideAppPreloader, 5500);
+  </script>
 
   <div class="vision-drawer" id="visionDrawer">
     <div class="vision-content">
@@ -3213,13 +3259,27 @@
           updateAuthUI();
         }
 
-        if (user.bg_image) {
-          document.body.style.backgroundImage = `url('${user.bg_image}')`;
-        }
-
         document.body.className = '';
         if (user.theme && user.theme !== 'lavender') {
           document.body.classList.add('theme-' + user.theme);
+        }
+        try {
+          localStorage.setItem('wishlist_last_theme', user.theme === 'dark' ? 'dark' : 'light');
+        } catch (e) { }
+
+        if (user.bg_image) {
+          const bgPreload = new Image();
+          bgPreload.onload = () => {
+            document.body.style.backgroundImage = `url('${user.bg_image}')`;
+            if (typeof hideAppPreloader === 'function') setTimeout(hideAppPreloader, 180);
+          };
+          bgPreload.onerror = () => {
+            document.body.style.backgroundImage = `url('${user.bg_image}')`;
+            if (typeof hideAppPreloader === 'function') hideAppPreloader();
+          };
+          bgPreload.src = user.bg_image;
+        } else {
+          if (typeof hideAppPreloader === 'function') setTimeout(hideAppPreloader, 250);
         }
 
         const isShown = (val) => String(val).toLowerCase() !== 'false' && val !== false && String(val) !== '0';
@@ -4004,8 +4064,10 @@
 
         currentItemsData = data;
         renderItems();
+        if (typeof hideAppPreloader === 'function') setTimeout(hideAppPreloader, 150);
       } catch (err) {
         console.error('Ошибка загрузки списка:', err);
+        if (typeof hideAppPreloader === 'function') hideAppPreloader();
       }
     }
 

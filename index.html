@@ -219,18 +219,41 @@
       box-shadow: 0 8px 18px rgba(159, 122, 234, 0.35);
     }
 
-    @keyframes tasteHintGlow {
+    @keyframes tasteHopSequential {
 
       0%,
+      76%,
       100% {
-        box-shadow: 0 0 0 0 rgba(159, 122, 234, 0.45);
-        transform: translateY(0);
+        transform: translateY(0) rotate(0deg);
       }
 
-      50% {
-        box-shadow: 0 0 12px 3px rgba(159, 122, 234, 0.55);
-        transform: translateY(-2px);
+      81% {
+        transform: translateY(-6px) rotate(-2.5deg);
       }
+
+      86% {
+        transform: translateY(0) rotate(2deg);
+      }
+
+      90% {
+        transform: translateY(-3px) rotate(-1deg);
+      }
+
+      94% {
+        transform: translateY(0) rotate(0deg);
+      }
+    }
+
+    .taste-poster.taste-new-hop img {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 14px rgba(159, 122, 234, 0.6);
+      animation: tasteHopSequential 4.8s ease-in-out infinite;
+      animation-delay: var(--hop-delay, 0s);
+    }
+
+    .taste-poster.taste-new-hop:hover img,
+    .taste-poster.taste-new-hop.active img {
+      animation: none;
     }
 
     .tastes-hint-badge {
@@ -550,30 +573,91 @@
       overflow: visible;
     }
 
+    body.theme-dark {
+      --accent: #e53e3e;
+      --accent-dark: #c53030;
+    }
+
     body.theme-dark .glass-card {
-      background: rgba(18, 18, 26, 0.84) !important;
+      background: rgba(18, 18, 26, 0.88) !important;
       color: #f8fafc !important;
       border: 1.5px solid rgba(229, 62, 62, 0.38) !important;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(229, 62, 62, 0.22) !important;
-      backdrop-filter: blur(10px);
     }
 
-    body.theme-dark .glass-card label,
-    body.theme-dark .glass-card span,
-    body.theme-dark .glass-card p,
-    body.theme-dark .glass-card h2,
-    body.theme-dark .glass-card h3 {
+    body.theme-dark .glass-card div[style*="background"] {
+      background: rgba(30, 30, 44, 0.82) !important;
+      border-color: rgba(229, 62, 62, 0.38) !important;
       color: #f1f5f9 !important;
+    }
+
+    body.theme-dark .glass-card #deleteItemBtn {
+      background: rgba(229, 62, 62, 0.16) !important;
+      border-color: rgba(252, 129, 129, 0.5) !important;
+      color: #feb2b2 !important;
+    }
+
+
+    body.theme-dark .form-island-toggle {
+      color: #f1f5f9 !important;
+    }
+
+    body.theme-dark #fieldExcludeGroup .form-island-toggle,
+    body.theme-dark .form-island-toggle[style*="#e53e3e"] {
+      color: #fc8181 !important;
+    }
+
+    body.theme-dark .item-card-tag {
+      color: #2d2a32 !important;
+    }
+
+    body.theme-dark .badge-fav {
+      color: #6b46c1 !important;
+    }
+
+    body.theme-dark .badge-exclude {
+      color: #c53030 !important;
+    }
+
+    body.theme-dark .multi-links-wrap,
+    body.theme-dark .multi-links-wrap span {
+      color: #2b6cb0 !important;
+    }
+
+    body.theme-dark #addTagsCheckboxes label,
+    body.theme-dark #addTastesCheckboxes label,
+    body.theme-dark #editTagsCheckboxes label,
+    body.theme-dark #editTastesCheckboxes label {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(229, 62, 62, 0.45) !important;
+      color: #f8fafc !important;
+    }
+
+    body.theme-dark #saveItemBtn,
+    body.theme-dark #updateItemBtn {
+      background: #e53e3e !important;
+    }
+
+    .form-island-toggle,
+    .form-island-toggle:focus {
+      outline: none !important;
     }
 
     body.theme-dark .glass-card input[type="text"],
     body.theme-dark .glass-card input[type="password"],
     body.theme-dark .glass-card input[type="date"],
-    body.theme-dark .glass-card select,
+    body.theme-dark .glass-card input[type="tel"],
     body.theme-dark .glass-card textarea {
-      background: rgba(255, 255, 255, 0.08) !important;
+      background: #1a1a26 !important;
       color: #ffffff !important;
-      border-color: rgba(229, 62, 62, 0.4) !important;
+      border-color: rgba(229, 62, 62, 0.45) !important;
+    }
+
+    body.theme-dark .glass-card select,
+    body.theme-dark .glass-card select option {
+      background: #1a1a26 !important;
+      color: #ffffff !important;
+      border-color: rgba(229, 62, 62, 0.45) !important;
     }
 
     body.theme-dark .glass-card input::placeholder,
@@ -581,11 +665,66 @@
       color: rgba(226, 232, 240, 0.65) !important;
     }
 
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none !important;
+    }
+
+    .add-modal-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .add-modal-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    .add-col-left,
+    .add-col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #addTagsCheckboxes label,
+    #addTastesCheckboxes label,
+    #editTagsCheckboxes label,
+    #editTastesCheckboxes label {
+      border-radius: 999px !important;
+      padding: 5px 13px !important;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+      border: 1px solid rgba(159, 122, 234, 0.35) !important;
+    }
+
+    #addTagsCheckboxes label input[type="checkbox"],
+    #addTastesCheckboxes label input[type="checkbox"],
+    #editTagsCheckboxes label input[type="checkbox"],
+    #editTastesCheckboxes label input[type="checkbox"] {
+      display: none !important;
+    }
+
+    #addTagsCheckboxes label:has(input:checked),
+    #addTastesCheckboxes label:has(input:checked),
+    #editTagsCheckboxes label:has(input:checked),
+    #editTastesCheckboxes label:has(input:checked) {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(229, 62, 62, 0.28);
+    }
+
     .form-island {
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px 14px;
-      border: 1.5px solid #e2e8f0;
-      background: rgba(248, 250, 252, 0.75);
+      border: 1px solid rgba(203, 213, 225, 0.45);
+      background: rgba(248, 250, 252, 0.55);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -2175,10 +2314,7 @@
           </div>
 
           <div class="profile-tastes-block">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
-              <p class="handwritten" style="font-size: 22px; margin: 0;">Вкусы и интересы:</p>
-              <span id="tastesHintBadge" class="tastes-hint-badge" style="display: none;">✨ наведи на карточку</span>
-            </div>
+            <p class="handwritten" style="font-size: 22px; margin-bottom: 6px;">Вкусы и интересы:</p>
             <div class="tastes-row" id="tastesRow"></div>
           </div>
         </div>
@@ -2283,18 +2419,20 @@
       </div>
 
       <div id="authLoginForm" style="display: flex; flex-direction: column; gap: 12px; font-size: 17px;">
-        <p style="font-size: 14px; color: #666; line-height: 1.3;">Введите ваш номер телефона (или ID) и пароль от
+        <p style="font-size: 14px; color: #666; line-height: 1.3;">Введите ваш номер телефона или ID и пароль от
           вашего профиля:</p>
-        <input type="tel" id="loginPhone" maxlength="25" placeholder="Телефон"
+        <input type="text" id="loginPhone" maxlength="40" placeholder="Телефон или ID профиля"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('loginPassword').focus(); }"
           style="width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
         <div style="position: relative; display: flex; align-items: center;">
           <input type="password" id="loginPassword" placeholder="Ваш пароль"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitLogin(); }"
             style="width: 100%; padding: 10px 42px 10px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
           <button type="button" onclick="togglePassVisibility('loginPassword', this)"
             style="position: absolute; right: 12px; background: none; border: none; font-size: 18px; cursor: pointer;">👁️</button>
         </div>
         <button id="loginSubmitBtn" onclick="submitLogin()"
-          style="background: #9f7aea; color: white; border: none; border-radius: 12px; padding: 10px; font-family: inherit; font-size: 18px; cursor: pointer;">Войти</button>
+          style="background: var(--accent); color: white; border: none; border-radius: 12px; padding: 10px; font-family: inherit; font-size: 18px; cursor: pointer;">Войти</button>
       </div>
 
       <div id="authRegForm" style="display: none; flex-direction: column; gap: 10px; font-size: 16px;">
@@ -2376,175 +2514,182 @@
 
   <div class="photo-modal" id="addModal" onmousedown="if(event.target === this) closeAddModal()">
     <div class="glass-card"
-      style="max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; background: #fffdf9;">
+      style="max-width: 840px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; background: #fffdf9;">
       <button class="modal-close" onclick="closeAddModal()">✕</button>
-      <h2 style="font-size: 25px; margin-bottom: 12px;">Добавить новое </h2>
+      <h2 style="font-size: 25px; margin-bottom: 14px;">Добавить новое</h2>
 
-      <div style="display: flex; flex-direction: column; gap: 11px; font-size: 17px;">
-        <label>Куда добавляем:
-          <select id="addTargetSheet" onchange="toggleAddFields()"
-            style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-            <option value="Favorites">Любимое</option>
-            <option value="Wishes">Желания</option>
-            <option value="Goals">Цели</option>
-            <option value="Tastes">Вкусы (постер)</option>
-            <option value="Notes">Альбом (фото + история)</option>
-            <option value="VisionBoard">Доска желаний</option>
-            <option value="Stickers">Стикер слева</option>
-          </select>
-        </label>
-
-        <label id="fieldExistingAlbum" style="display: none;">Альбом:
-          <select id="addAlbumSelect" onchange="onAlbumSelectChange()"
-            style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;"></select>
-        </label>
-
-        <label id="fieldBoardForm" style="display: none;">Форма на доске:
-          <select id="addBoardForm" onchange="toggleAddFields()"
-            style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-            <option value="circle">Круг</option>
-            <option value="oval">Овал</option>
-            <option value="diamond">Ромб</option>
-            <option value="photo">Фото-карточка</option>
-          </select>
-        </label>
-
-        <label id="fieldType" style="display: none;">Тип:
-          <select id="addType" onchange="toggleAddFields()"
-            style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-            <option value="wish">Хочу (Желание)</option>
-            <option value="dislike"> Не дарить</option>
-          </select>
-        </label>
-
-        <div id="fieldGoalSettings" style="display: none; flex-direction: column; gap: 10px;">
-          <label>Что добавляем в цели:
-            <select id="addGoalLevel" onchange="toggleAddFields()"
+      <div class="add-modal-grid" style="font-size: 16px;">
+        <div class="add-col-left">
+          <label>Куда добавляем:
+            <select id="addTargetSheet" onchange="toggleAddFields()"
               style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-              <option value="main"> Главная карточка цели (папка/направление)</option>
-              <option value="sub"> Деталь / покупка внутрь цели</option>
+              <option value="Favorites">Любимое</option>
+              <option value="Wishes">Желания</option>
+              <option value="Goals">Цели</option>
+              <option value="Tastes">Вкусы (постер)</option>
+              <option value="Notes">Альбом (фото + история)</option>
+              <option value="VisionBoard">Доска желаний</option>
+              <option value="Stickers">Стикер слева</option>
             </select>
           </label>
 
-          <div id="fieldGoalPresets" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
-            <span style="font-size: 14px; color: #666;">Быстрый выбор:</span>
-            <button type="button" onclick="document.getElementById('addTitle').value='Квартира / дом'"
-              style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">🏠
-              Квартира / дом</button>
-            <button type="button" onclick="document.getElementById('addTitle').value='Работа'"
-              style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">💼
-              Работа</button>
-            <button type="button" onclick="document.getElementById('addTitle').value='Питомец'"
-              style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">🐾
-              Питомец</button>
-            <button type="button" onclick="document.getElementById('addTitle').value='Здоровье'"
-              style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">🩺
-              Здоровье</button>
+          <label id="fieldExistingAlbum" style="display: none;">Альбом:
+            <select id="addAlbumSelect" onchange="onAlbumSelectChange()"
+              style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;"></select>
+          </label>
+
+          <label id="fieldBoardForm" style="display: none;">Форма на доске:
+            <select id="addBoardForm" onchange="toggleAddFields()"
+              style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+              <option value="circle">Круг</option>
+              <option value="oval">Овал</option>
+              <option value="diamond">Ромб</option>
+              <option value="photo">Фото-карточка</option>
+            </select>
+          </label>
+
+          <label id="fieldType" style="display: none;">Тип:
+            <select id="addType" onchange="toggleAddFields()"
+              style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+              <option value="wish">Хочу (Желание)</option>
+              <option value="dislike"> Не дарить</option>
+            </select>
+          </label>
+
+          <div id="fieldGoalSettings" style="display: none; flex-direction: column; gap: 10px;">
+            <label>Что добавляем в цели:
+              <select id="addGoalLevel" onchange="toggleAddFields()"
+                style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+                <option value="main"> Главная карточка цели (папка/направление)</option>
+                <option value="sub"> Деталь / покупка внутрь цели</option>
+              </select>
+            </label>
+
+            <div id="fieldGoalPresets" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              <span style="font-size: 14px; color: #666;">Быстрый выбор:</span>
+              <button type="button" onclick="document.getElementById('addTitle').value='Квартира / дом'"
+                style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">🏠
+                Квартира / дом</button>
+              <button type="button" onclick="document.getElementById('addTitle').value='Работа'"
+                style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">💼
+                Работа</button>
+              <button type="button" onclick="document.getElementById('addTitle').value='Питомец'"
+                style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">🐾
+                Питомец</button>
+              <button type="button" onclick="document.getElementById('addTitle').value='Здоровье'"
+                style="padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #faf5ff; font-family: inherit; font-size: 14px; cursor: pointer;">🩺
+                Здоровье</button>
+            </div>
+
+            <label id="fieldParentGoal" style="display: none;">В какую цель положить эту деталь:
+              <select id="addParentGoalSelect"
+                style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;"></select>
+            </label>
           </div>
 
-          <label id="fieldParentGoal" style="display: none;">В какую цель положить эту деталь:
-            <select id="addParentGoalSelect"
-              style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;"></select>
+          <label id="fieldAllowBooking"
+            style="display: none; align-items: center; gap: 8px; background: #faf5ff; border: 1.5px solid #e9d8fd; padding: 8px 12px; border-radius: 12px; cursor: pointer; font-size: 15px;">
+            <input type="checkbox" id="addAllowBooking" style="width: 18px; height: 18px; accent-color: #9f7aea;">
+            <span> Разрешить бронирование (подарок в 1 экземпляре)</span>
+          </label>
+
+          <div id="fieldTag" style="display: flex; flex-direction: column; gap: 6px;">
+            <span>Категории (можно несколько):</span>
+            <div id="addTagsCheckboxes" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+            <input type="text" id="addCustomTag" placeholder="+ Свой тег (можно через запятую)"
+              style="width: 100%; padding: 7px 12px; border-radius: 12px; border: 1.5px dashed #cbd5e1; font-family: inherit; font-size: 15px;">
+          </div>
+
+          <div id="fieldAddTastes" style="display: flex; flex-direction: column; gap: 6px;">
+            <span>Связанные вкусы (необязательно):</span>
+            <div id="addTastesCheckboxes" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+          </div>
+
+          <label id="fieldTitle"><span id="titleLabelText">Название:</span>
+            <input type="text" id="addTitle" placeholder="Введите название..."
+              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+          </label>
+
+          <label id="fieldDate" style="display: none;">Дата снимка:
+            <input type="date" id="addDate"
+              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+          </label>
+
+          <label id="fieldNote"><span id="noteLabelText">Описание:</span>
+            <textarea id="addNote" rows="4" placeholder="Подробности, история..."
+              style="width: 100%; min-height: 96px; line-height: 1.4; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px; resize: vertical;"></textarea>
           </label>
         </div>
 
-        <label id="fieldAllowBooking"
-          style="display: none; align-items: center; gap: 8px; background: #faf5ff; border: 1.5px solid #e9d8fd; padding: 8px 12px; border-radius: 12px; cursor: pointer; font-size: 15px;">
-          <input type="checkbox" id="addAllowBooking" style="width: 18px; height: 18px; accent-color: #9f7aea;">
-          <span> Разрешить бронирование (подарок в 1 экземпляре)</span>
-        </label>
-
-        <div id="fieldTag" style="display: flex; flex-direction: column; gap: 6px;">
-          <span>Категории (можно несколько):</span>
-          <div id="addTagsCheckboxes" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
-          <input type="text" id="addCustomTag" placeholder="+ Свой тег (можно через запятую)"
-            style="width: 100%; padding: 7px 12px; border-radius: 12px; border: 1.5px dashed #cbd5e1; font-family: inherit; font-size: 15px;">
-        </div>
-
-        <div id="fieldAddTastes" style="display: flex; flex-direction: column; gap: 6px;">
-          <span>Связанные вкусы (необязательно):</span>
-          <div id="addTastesCheckboxes" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
-        </div>
-
-        <label id="fieldTitle"><span id="titleLabelText">Название:</span>
-          <input type="text" id="addTitle" placeholder="Введите название..."
-            style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-        </label>
-
-        <label id="fieldDate" style="display: none;">Дата снимка:
-          <input type="date" id="addDate"
-            style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-        </label>
-
-        <label id="fieldNote"><span id="noteLabelText">Описание:</span>
-          <textarea id="addNote" rows="5" placeholder="Подробности, история..."
-            style="width: 100%; min-height: 115px; line-height: 1.4; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px; resize: vertical;"></textarea>
-        </label>
-
-        <div class="form-island">
-          <div id="fieldLink" style="display: flex; flex-direction: column; gap: 6px;">
-            <span style="font-weight: bold; font-size: 15px;">Ссылки на пример подарка (до 3 ссылок):</span>
-            <input type="text" id="addLink1" oninput="updateAddLinkInputs()" placeholder="Ссылка 1: https://..."
-              style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-            <input type="text" id="addLink2" oninput="updateAddLinkInputs()" placeholder="Ссылка 2: https://..."
-              style="display: none; width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-            <input type="text" id="addLink3" placeholder="Ссылка 3: https://..."
-              style="display: none; width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
-          </div>
-
-          <div id="fieldImage">
-            <p style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото подарка:</p>
-            <div
-              style="border: 2px dashed #9f7aea; border-radius: 14px; padding: 12px; text-align: center; background: rgba(250, 245, 255, 0.16); cursor: pointer;"
-              onclick="document.getElementById('addFileInput').click()">
-              <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
-              <div id="previewGallery"
-                style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
+        <div class="add-col-right">
+          <div class="form-island">
+            <div id="fieldLink" style="display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-weight: bold; font-size: 15px;">Ссылки на пример подарка (до 3 ссылок):</span>
+              <input type="text" id="addLink1" oninput="updateAddLinkInputs()" placeholder="Ссылка 1: https://..."
+                style="width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+              <input type="text" id="addLink2" oninput="updateAddLinkInputs()" placeholder="Ссылка 2: https://..."
+                style="display: none; width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+              <input type="text" id="addLink3" placeholder="Ссылка 3: https://..."
+                style="display: none; width: 100%; padding: 8px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
             </div>
-            <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
-              onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
-          </div>
-        </div>
 
-        <div id="fieldExtraPrefs" class="form-island"
-          style="border-color: #d6bcfa; background: rgba(243, 232, 255, 0.45);">
-          <button type="button" class="form-island-toggle" style="color: #6b46c1;"
-            onclick="var b1 = document.getElementById('favIslandBody'); var o1 = b1.style.display === 'flex'; b1.style.display = o1 ? 'none' : 'flex'; this.querySelector('span').textContent = o1 ? '＋' : '−';">
-            <b>Любимое / предпочтения</b>
-            <span style="font-size: 20px; line-height: 1;">＋</span>
-          </button>
-          <div id="favIslandBody" style="display: none; flex-direction: column; gap: 8px;">
-            <input type="text" id="addFavLink" placeholder="Например: светлые оттенки, минимализм, конкретный бренд..."
-              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #d6bcfa; font-family: inherit; font-size: 16px;">
-          </div>
-        </div>
-
-        <div id="fieldExcludeGroup" class="form-island"
-          style="border-color: #feb2b2; background: rgba(255, 245, 245, 0.55);">
-          <button type="button" class="form-island-toggle" style="color: #c53030;"
-            onclick="var b2 = document.getElementById('exIslandBody'); var o2 = b2.style.display === 'flex'; b2.style.display = o2 ? 'none' : 'flex'; this.querySelector('span').textContent = o2 ? '＋' : '−';">
-            <b>Исключения и фото-антипримеры</b>
-            <span style="font-size: 20px; line-height: 1;">＋</span>
-          </button>
-          <div id="exIslandBody" style="display: none; flex-direction: column; gap: 10px;">
-            <input type="text" id="addExclude" placeholder="Например: без резких запахов, не тёмный цвет..."
-              style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #feb2b2; font-family: inherit; font-size: 16px;">
-            <div>
-              <p style="margin-bottom: 4px; font-size: 14px; color: #c53030;">Фото-антипримеры (как точно не надо):</p>
+            <div id="fieldImage">
+              <p style="margin-bottom: 4px; font-size: 15px; font-weight: bold;">Основные фото подарка:</p>
               <div
-                style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: rgba(255, 255, 255, 0.7); cursor: pointer;"
-                onclick="document.getElementById('addExFileInput').click()">
-                <span id="exPasteStatus"> Нажмите сюда или выберите файлы</span>
-                <div id="exPreviewGallery"
-                  style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+                style="border: 1px solid rgba(159, 122, 234, 0.35); border-radius: 14px; padding: 14px 12px; text-align: center; background: rgba(159, 122, 234, 0.1); cursor: pointer; transition: 0.2s;"
+                onclick="document.getElementById('addFileInput').click()">
+                <span id="pasteStatus"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
+                <div id="previewGallery"
+                  style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
               </div>
-              <input type="file" id="addExFileInput" accept="image/*" multiple style="display: none;"
-                onchange="uploadExcludeFiles(this.files, 'exPreviewGallery', 'exPasteStatus')">
+              <input type="file" id="addFileInput" accept="image/*" multiple style="display: none;"
+                onchange="processAndUploadFiles(this.files, 'previewGallery', 'pasteStatus')">
+            </div>
+          </div>
+
+          <div id="fieldExtraPrefs" class="form-island"
+            style="border-color: #d6bcfa; background: rgba(243, 232, 255, 0.45);">
+            <button type="button" class="form-island-toggle" style="color: #6b46c1;"
+              onclick="var b1 = document.getElementById('favIslandBody'); var o1 = b1.style.display === 'flex'; b1.style.display = o1 ? 'none' : 'flex'; this.querySelector('span').textContent = o1 ? '＋' : '−'; if(!o1) setTimeout(function(){ b1.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 40);">
+              <b>Любимое / предпочтения</b>
+              <span style="font-size: 20px; line-height: 1;">＋</span>
+            </button>
+            <div id="favIslandBody" style="display: none; flex-direction: column; gap: 8px;">
+              <input type="text" id="addFavLink"
+                placeholder="Например: светлые оттенки, минимализм, конкретный бренд..."
+                style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #d6bcfa; font-family: inherit; font-size: 16px;">
+            </div>
+          </div>
+
+          <div id="fieldExcludeGroup" class="form-island"
+            style="border-color: #feb2b2; background: rgba(255, 245, 245, 0.55);">
+            <button type="button" class="form-island-toggle" style="color: #c53030;"
+              onclick="var b2 = document.getElementById('exIslandBody'); var o2 = b2.style.display === 'flex'; b2.style.display = o2 ? 'none' : 'flex'; this.querySelector('span').textContent = o2 ? '＋' : '−'; if(!o2) setTimeout(function(){ b2.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 40);">
+              <b>Исключения и фото-антипримеры</b>
+              <span style="font-size: 20px; line-height: 1;">＋</span>
+            </button>
+
+            <div id="exIslandBody" style="display: none; flex-direction: column; gap: 10px;">
+              <input type="text" id="addExclude" placeholder="Например: без резких запахов, не тёмный цвет..."
+                style="width: 100%; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #feb2b2; font-family: inherit; font-size: 16px;">
+              <div>
+                <p style="margin-bottom: 4px; font-size: 14px; color: #c53030;">Фото-антипримеры (как точно не надо):
+                </p>
+                <div
+                  style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: rgba(255, 255, 255, 0.7); cursor: pointer;"
+                  onclick="document.getElementById('addExFileInput').click()">
+                  <span id="exPasteStatus"> Нажмите сюда или выберите файлы</span>
+                  <div id="exPreviewGallery"
+                    style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+                </div>
+                <input type="file" id="addExFileInput" accept="image/*" multiple style="display: none;"
+                  onchange="uploadExcludeFiles(this.files, 'exPreviewGallery', 'exPasteStatus')">
+              </div>
             </div>
           </div>
         </div>
         <button id="saveItemBtn" onclick="submitNewItem()"
-          style="margin-top: 4px; background: #9f7aea; color: white; border: none; border-radius: 12px; padding: 11px; font-family: inherit; font-size: 19px; cursor: pointer;">
+          style="grid-column: 1 / -1; margin-top: 4px; background: var(--accent); color: white; border: none; border-radius: 14px; padding: 12px; font-family: inherit; font-size: 19px; cursor: pointer;">
           Сохранить
         </button>
       </div>
@@ -2553,9 +2698,9 @@
 
   <div class="photo-modal" id="editModal" onmousedown="if(event.target === this) closeEditModal()">
     <div class="glass-card"
-      style="max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; background: #fffdf9;">
+      style="max-width: 840px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; background: #fffdf9;">
       <button class="modal-close" onclick="closeEditModal()">✕</button>
-      <h2 style="font-size: 25px; margin-bottom: 12px;">Обновить информацию </h2>
+      <h2 style="font-size: 25px; margin-bottom: 14px;">Обновить информацию</h2>
 
       <div style="display: flex; gap: 10px; margin-bottom: 16px;">
         <button class="tag-pill active" id="editTabContent" onclick="switchEditMainTab('content')">Содержимое
@@ -3199,25 +3344,40 @@
           container.appendChild(poster);
         });
 
-        if (!localStorage.getItem('wishlist_tastes_tried') && tastes.length > 0) {
-          const hintBadge = document.getElementById('tastesHintBadge');
-          if (hintBadge) {
-            hintBadge.textContent = window.innerWidth <= 820 ? 'нажми на карточку' : 'наведи на карточку';
-            hintBadge.style.display = 'inline-flex';
+        let seenTastesMap = {};
+        try {
+          seenTastesMap = JSON.parse(localStorage.getItem('wishlist_seen_tastes_' + CURRENT_USER_ID) || '{}');
+        } catch (e) { seenTastesMap = {}; }
+
+        const posterEls = container.querySelectorAll('.taste-poster');
+        let unreadIdx = 0;
+
+        tastes.forEach((t, idx) => {
+          const el = posterEls[idx];
+          if (!el) return;
+          const noteText = String(t.note || '').trim();
+          if (!noteText) return;
+
+          const tasteKey = String(t.title || idx).trim();
+          const currentSignature = `${tasteKey}::${noteText}`;
+
+          if (seenTastesMap[tasteKey] !== currentSignature) {
+            el.classList.add('taste-new-hop');
+            el.style.setProperty('--hop-delay', `${unreadIdx * 1.1}s`);
+            unreadIdx++;
+
+            const markOneSeen = () => {
+              el.classList.remove('taste-new-hop');
+              seenTastesMap[tasteKey] = currentSignature;
+              try {
+                localStorage.setItem('wishlist_seen_tastes_' + CURRENT_USER_ID, JSON.stringify(seenTastesMap));
+              } catch (e) { }
+            };
+
+            el.addEventListener('mouseenter', markOneSeen, { once: true });
+            el.addEventListener('click', markOneSeen, { once: true });
           }
-          container.classList.add('hint-active');
-
-          const dismissTastesHint = () => {
-            localStorage.setItem('wishlist_tastes_tried', '1');
-            if (hintBadge) hintBadge.style.display = 'none';
-            container.classList.remove('hint-active');
-          };
-
-          container.querySelectorAll('.taste-poster').forEach(p => {
-            p.addEventListener('mouseenter', dismissTastesHint, { once: true });
-            p.addEventListener('click', dismissTastesHint, { once: true });
-          });
-        }
+        });
 
         if (!window.__tastePopOutsideBound) {
           window.__tastePopOutsideBound = true;
@@ -3528,7 +3688,7 @@
           galleryHtml = `
         <div class="item-gallery">
           <div class="item-main-photo-wrap" onclick="openItemZoom(this.closest('.item-card'))">
-            <img src="${images[0]}" onerror="this.onerror=null; this.src='${rawImages[0] || images[0]}';" alt="${item.title || ''}" class="item-card-img">
+            <img src="${images[0]}" onerror="this.onerror=null; this.src='${rawImages[0] || images[0]}';" alt="${item.title || ''}" loading="lazy" decoding="async" class="item-card-img">
             <div class="zoom-badge">
               <span class="zoom-icon">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
@@ -3536,7 +3696,7 @@
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
               </span>
-            </div>
+            </div>ы
           </div>
           ${thumbsHtml}
         </div>
@@ -6348,17 +6508,121 @@
       loadEditItemsList();
     }
 
+    function renderEditPickerGrid(filterText = '') {
+      const sheet = document.getElementById('editTargetSheet').value;
+      const grid = document.getElementById('editPickerCards');
+      if (!grid) return;
+
+      const q = String(filterText || '').trim().toLowerCase();
+
+      if (sheet === 'Notes') {
+        const uniqueAlbums = [...new Set(editRecordsCache.map(item => String(item.title || 'Без названия').trim()))]
+          .filter(t => !q || t.toLowerCase().includes(q));
+
+        if (!uniqueAlbums.length) {
+          grid.innerHTML = '<p style="grid-column: 1/-1; opacity: 0.7; font-size: 15px;">Ничего не найдено.</p>';
+          return;
+        }
+
+        grid.innerHTML = uniqueAlbums.map(title => {
+          const sample = editRecordsCache.find(it => String(it.title || 'Без названия').trim() === title);
+          const thumb = sample ? String(sample.images || '').split(',').map(s => fixImgUrl(s)).filter(Boolean)[0] : '';
+          const safeTitle = title.replace(/'/g, "\\'");
+          return `
+            <div onclick="document.getElementById('editRecordSelectWrap').style.display='none'; openAlbumManager('${safeTitle}')"
+              style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid rgba(159,122,234,0.35); cursor: pointer; transition: 0.2s;">
+              ${thumb ? `<img src="${thumb}" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">` : `<div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(159,122,234,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0;">📷</div>`}
+              <div style="min-width: 0; flex: 1; font-weight: bold; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${title}</div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const filtered = editRecordsCache
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (!q) return true;
+          const hay = `${item.title || ''} ${item.text || ''} ${item.tag || ''} ${item.parent_goal || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; opacity: 0.7; font-size: 15px;">Ничего не найдено.</p>';
+        return;
+      }
+
+      const renderMiniCard = ({ item, idx }, isDis) => {
+        const thumb = String(item.image || item.images || '').split(',').map(s => fixImgUrl(s)).filter(Boolean)[0] || '';
+        const rawTitle = String(item.title || item.text || `Запись #${idx + 1}`).trim();
+        const parentTag = (sheet === 'Goals' && item.parent_goal) ? `<span style="font-size: 12px; opacity: 0.75; display: block;">↳ ${item.parent_goal}</span>` : '';
+
+        return `
+          <div onclick="selectEditCardFromGrid(${idx})"
+            style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid ${isDis ? 'rgba(229,62,62,0.45)' : 'rgba(159,122,234,0.35)'}; cursor: pointer; transition: 0.2s;">
+            ${thumb ? `<img src="${thumb}" loading="lazy" decoding="async" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0;">` : `<div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(159,122,234,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0;">✦</div>`}
+            <div style="min-width: 0; flex: 1;">
+              ${parentTag}
+              <div style="font-weight: bold; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${rawTitle}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      if (sheet === 'Wishes') {
+        const wishItems = filtered.filter(({ item }) => String(item.type || '').trim().toLowerCase() !== 'dislike');
+        const dislikeItems = filtered.filter(({ item }) => String(item.type || '').trim().toLowerCase() === 'dislike');
+
+        let html = '';
+        if (wishItems.length > 0) {
+          html += `<div style="grid-column: 1 / -1; font-size: 14px; font-weight: bold; opacity: 0.85; padding-top: 2px;">Хочу (${wishItems.length}):</div>`;
+          html += wishItems.map(x => renderMiniCard(x, false)).join('');
+        }
+        if (dislikeItems.length > 0) {
+          html += `<div style="grid-column: 1 / -1; font-size: 14px; font-weight: bold; color: #fc8181; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(229,62,62,0.28);">Антиподарки / Не дарить (${dislikeItems.length}):</div>`;
+          html += dislikeItems.map(x => renderMiniCard(x, true)).join('');
+        }
+        grid.innerHTML = html;
+      } else {
+        grid.innerHTML = filtered.map(x => renderMiniCard(x, false)).join('');
+      }
+    }
+
+    function selectEditCardFromGrid(idx) {
+      const select = document.getElementById('editRecordSelect');
+      if (select) select.value = String(idx);
+      const wrap = document.getElementById('editRecordSelectWrap');
+      if (wrap) wrap.style.display = 'none';
+      populateEditForm(idx);
+      const box = document.getElementById('editDynamicFields');
+      if (box) {
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.textContent = '← Вернуться к выбору записи';
+        backBtn.style.cssText = 'align-self: flex-start; background: none; border: none; color: var(--accent); font-family: inherit; font-size: 15px; cursor: pointer; padding: 0 0 6px 0; text-decoration: underline;';
+        backBtn.onclick = () => {
+          document.getElementById('updateItemBtn').style.display = 'none';
+          document.getElementById('deleteItemBtn').style.display = 'none';
+          box.innerHTML = '';
+          if (wrap) wrap.style.display = 'block';
+        };
+        box.prepend(backBtn);
+      }
+    }
+
     async function loadEditItemsList() {
       const sheet = editModeTab === 'profile' ? 'Users' : document.getElementById('editTargetSheet').value;
       const selectWrap = document.getElementById('editRecordSelectWrap');
       const select = document.getElementById('editRecordSelect');
       const fieldsDiv = document.getElementById('editDynamicFields');
       const delBtn = document.getElementById('deleteItemBtn');
+      const updBtn = document.getElementById('updateItemBtn');
       delBtn.style.display = 'none';
+      if (updBtn) updBtn.style.display = 'none';
 
       select.innerHTML = '';
       selectWrap.style.display = 'none';
-      fieldsDiv.innerHTML = '<p style="color:#666;">Загружаю данные...</p>';
+      fieldsDiv.innerHTML = '<p style="opacity: 0.75;">Загружаю данные...</p>';
 
       const data = await fetchSheetFast(sheet, sheet === 'Users');
 
@@ -6372,85 +6636,25 @@
         if (editRecordsCache.length === 0) {
           selectWrap.style.display = 'none';
           delBtn.style.display = 'none';
-          fieldsDiv.innerHTML = '<p style="color:#666;">В этом разделе пока нет записей.</p>';
+          if (updBtn) updBtn.style.display = 'none';
+          fieldsDiv.innerHTML = '<p style="opacity: 0.75;">В этом разделе пока нет записей.</p>';
           return;
         }
+
+        select.innerHTML = `<option value="">—</option>` + editRecordsCache.map((_, idx) => `<option value="${idx}">${idx}</option>`).join('');
         selectWrap.style.display = 'block';
-        delBtn.style.display = 'none';
-
-        if (sheet === 'Notes') {
-          const uniqueAlbums = [...new Set(editRecordsCache.map(item => String(item.title || 'Без названия').trim()))];
-          select.innerHTML = `<option value="">— Выберите альбом —</option>` + uniqueAlbums.map(title =>
-            `<option value="album:${title.replace(/"/g, '&quot;')}">${title}</option>`
-          ).join('');
-          fieldsDiv.innerHTML = '<p style="color:#666; font-size: 16px;">Выберите альбом выше, чтобы просмотреть его записи или добавить фото за другую дату.</p>';
-        } else {
-          if (sheet === 'Goals') {
-            const mains = [];
-            const subsByParent = {};
-            editRecordsCache.forEach((r, idx) => {
-              const parent = String(r.parent_goal || '').trim();
-              if (parent) {
-                if (!subsByParent[parent]) subsByParent[parent] = [];
-                subsByParent[parent].push({ r, idx });
-              } else {
-                mains.push({ r, idx });
-              }
-            });
-
-            const opts = [`<option value="">— Не выбрано —</option>`];
-            mains.forEach(({ r, idx }) => {
-              const mTitle = String(r.title || 'Цель').trim();
-              opts.push(`<option value="${idx}">${mTitle.slice(0, 55)}</option>`);
-              if (subsByParent[mTitle]) {
-                subsByParent[mTitle].forEach(sub => {
-                  const subLabel = `   ↳ [${mTitle}] ${sub.r.title || 'Деталь'}`;
-                  opts.push(`<option value="${sub.idx}">${subLabel.slice(0, 55)}</option>`);
-                });
-                delete subsByParent[mTitle];
-              }
-            });
-
-            Object.keys(subsByParent).forEach(orphanParent => {
-              subsByParent[orphanParent].forEach(sub => {
-                const subLabel = `   ↳ [${orphanParent}] ${sub.r.title || 'Деталь'}`;
-                opts.push(`<option value="${sub.idx}">${subLabel.slice(0, 55)}</option>`);
-              });
-            });
-
-            select.innerHTML = opts.join('');
-          } else if (sheet === 'Wishes') {
-            const dislikes = [];
-            const wishes = [];
-            editRecordsCache.forEach((item, idx) => {
-              const t = String(item.type || 'wish').trim().toLowerCase();
-              const label = String(item.title || item.text || `Запись #${idx + 1}`).slice(0, 55);
-              if (t === 'dislike') dislikes.push({ idx, label });
-              else wishes.push({ idx, label });
-            });
-            let htmlOpts = `<option value="">— Не выбрано —</option>`;
-            if (dislikes.length > 0) {
-              htmlOpts += `<optgroup label=" Не дарить (${dislikes.length})">` +
-                dislikes.map(d => `<option value="${d.idx}">${d.label}</option>`).join('') +
-                `</optgroup>`;
-            }
-            if (wishes.length > 0) {
-              htmlOpts += `<optgroup label=" Хочу (${wishes.length})">` +
-                wishes.map(w => `<option value="${w.idx}">${w.label}</option>`).join('') +
-                `</optgroup>`;
-            }
-            select.innerHTML = htmlOpts;
-          } else {
-            select.innerHTML = `<option value="">— Не выбрано —</option>` + editRecordsCache.map((item, idx) => {
-              let label = item.title || item.text || `Запись #${idx + 1}`;
-              return `<option value="${idx}">${String(label).slice(0, 55)}</option>`;
-            }).join('');
-          }
-          fieldsDiv.innerHTML = '<p style="color:#666; font-size: 16px;">Выберите запись из списка выше, чтобы изменить или удалить её.</p>';
-        }
+        selectWrap.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <input type="text" id="editPickerSearch" oninput="renderEditPickerGrid(this.value)" placeholder="Поиск по названию или тегу..."
+              style="width: 100%; padding: 9px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 16px;">
+            <div id="editPickerCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; padding-right: 4px;"></div>
+          </div>
+          <select id="editRecordSelect" style="display: none;">${select.innerHTML}</select>
+        `;
+        fieldsDiv.innerHTML = '';
+        renderEditPickerGrid('');
       }
     }
-
     function openAlbumManager(albumTitle) {
       const box = document.getElementById('editDynamicFields');
       document.getElementById('deleteItemBtn').style.display = 'none';
@@ -6533,8 +6737,9 @@
       document.getElementById('updateItemBtn').style.display = 'block';
 
       if (rawVal === '') {
-        document.getElementById('editDynamicFields').innerHTML = '<p style="color:#666; font-size: 16px;">Выберите запись из списка выше, чтобы изменить или удалить её.</p>';
+        document.getElementById('editDynamicFields').innerHTML = '<p style="opacity: 0.75; font-size: 16px;">Выберите запись из списка выше, чтобы изменить или удалить её.</p>';
         document.getElementById('deleteItemBtn').style.display = 'none';
+        document.getElementById('updateItemBtn').style.display = 'none';
         return;
       }
 
@@ -6569,9 +6774,9 @@
 
       const imgUploaderHtml = () => `
         <div>
-          <p style="font-size: 15px; color: #555; margin-bottom: 4px;">Фотографии:</p>
-          <div style="border: 2px dashed #9f7aea; border-radius: 12px; padding: 10px; text-align: center; background: #faf5ff;">
-            <span id="editPasteStatus" onclick="document.getElementById('editFileInput').click()" style="cursor: pointer; display: block;"> Вставьте из буфера обмена (Ctrl+V) или нажмите сюда</span>
+          <p style="font-size: 15px; font-weight: bold; margin-bottom: 4px;">Основные фото:</p>
+          <div style="border: 1px solid rgba(159, 122, 234, 0.35); border-radius: 14px; padding: 14px 12px; text-align: center; background: rgba(159, 122, 234, 0.1);">
+            <span id="editPasteStatus" onclick="document.getElementById('editFileInput').click()" style="cursor: pointer; display: block; font-size: 15px;">Нажмите сюда или вставьте через Ctrl+V</span>
             <div id="editPreviewGallery" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px;"></div>
           </div>
           <input type="file" id="editFileInput" accept="image/*" multiple style="display: none;" onchange="processAndUploadFiles(this.files, 'editPreviewGallery', 'editPasteStatus')">
@@ -6751,50 +6956,57 @@
         `;
 
         box.innerHTML = `
-          ${moveSelectHtml}
-          ${editBookingHtml}
-          ${editParentGoalHtml}
-          ${editTagsHtml}
-          ${editTastesHtml}
-          <label>Название:<input type="text" id="ed_title" value="${esc(item.title)}" style="${inputStyle}"></label>
-
-  <label>Описание:<textarea id="ed_note" rows="5" style="${inputStyle} min-height: 115px; line-height: 1.4; padding: 10px 12px; resize: vertical;">${esc(item.note)}</textarea></label>          
-     <div class="form-island">
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              <span style="font-weight: bold; font-size: 15px;">Ссылки на пример подарка (до 3 ссылок):</span>
-              <input type="text" id="ed_link1" oninput="updateEditLinkInputs()" placeholder="Ссылка 1: https://..." style="${inputStyle}">
-              <input type="text" id="ed_link2" oninput="updateEditLinkInputs()" placeholder="Ссылка 2: https://..." style="display: none; ${inputStyle}">
-              <input type="text" id="ed_link3" placeholder="Ссылка 3: https://..." style="display: none; ${inputStyle}">
+          <div class="add-modal-grid" style="font-size: 16px;">
+            <div class="add-col-left">
+              ${moveSelectHtml}
+              ${editBookingHtml}
+              ${editParentGoalHtml}
+              ${editTagsHtml}
+              ${editTastesHtml}
+              <label>Название:<input type="text" id="ed_title" value="${esc(item.title)}" style="${inputStyle}"></label>
+              <label>Описание:<textarea id="ed_note" rows="4" style="${inputStyle} min-height: 96px; line-height: 1.4; padding: 8px 12px; resize: vertical;">${esc(item.note)}</textarea></label>
             </div>
-            ${imgUploaderHtml()}
-          </div>
 
-          <div class="form-island" style="border-color: #d6bcfa; background: rgba(243, 232, 255, 0.35);">
-            <button type="button" class="form-island-toggle" style="color: #6b46c1;"
-              onclick="const b = document.getElementById('editFavIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
-              <b>Любимое / предпочтения</b>
-              <span style="font-size: 20px; line-height: 1;">${item.fav_link ? '−' : '＋'}</span>
-            </button>
-            <div id="editFavIslandBody" style="display: ${item.fav_link ? 'flex' : 'none'}; flex-direction: column; gap: 8px;">
-              <input type="text" id="ed_fav_link" value="${esc(item.fav_link)}" placeholder="Например: светлые оттенки, минимализм, конкретный бренд..." style="${inputStyle}">
-            </div>
-          </div>
+            <div class="add-col-right">
+              <div class="form-island">
+                ${imgUploaderHtml()}
+              </div>
 
-          <div class="form-island" style="border-color: #feb2b2; background: rgba(255, 245, 245, 0.4);">
-            <button type="button" class="form-island-toggle" style="color: #c53030;"
-              onclick="const b = document.getElementById('editExIslandBody'); const open = b.style.display === 'flex'; b.style.display = open ? 'none' : 'flex'; this.querySelector('span').textContent = open ? '＋' : '−';">
-              <b>Исключения и фото-антипримеры</b>
-              <span style="font-size: 20px; line-height: 1;">${(item.exclude || item.exclude_image) ? '−' : '＋'}</span>
-            </button>
-            <div id="editExIslandBody" style="display: ${(item.exclude || item.exclude_image) ? 'flex' : 'none'}; flex-direction: column; gap: 10px;">
-              <input type="text" id="ed_exclude" value="${esc(item.exclude)}" placeholder="Например: без резких запахов, не тёмный цвет..." style="${inputStyle}">
-              <div>
-                <p style="font-size: 14px; color: #c53030; margin-bottom: 4px;">Фото-антипримеры (как точно не надо):</p>
-                <div style="border: 2px dashed #feb2b2; border-radius: 12px; padding: 10px; text-align: center; background: rgba(255, 255, 255, 0.14); cursor: pointer;" onclick="document.getElementById('editExFileInput').click()">
-                  <span id="editExPasteStatus"> Нажмите сюда, чтобы добавить фото-антипример</span>
-                  <div id="editExPreviewGallery" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+              <div class="form-island">
+                <span style="font-weight: bold; font-size: 15px;">Ссылки-примеры (до 3 штук):</span>
+                <input type="text" id="ed_link1" oninput="updateEditLinkInputs()" placeholder="Ссылка 1: https://..." style="${inputStyle}">
+                <input type="text" id="ed_link2" oninput="updateEditLinkInputs()" placeholder="Ссылка 2: https://..." style="display: none; ${inputStyle}">
+                <input type="text" id="ed_link3" placeholder="Ссылка 3: https://..." style="display: none; ${inputStyle}">
+              </div>
+
+              <div class="form-island">
+                <button type="button" class="form-island-toggle"
+                  onclick="var b3 = document.getElementById('editFavIslandBody'); var o3 = b3.style.display === 'flex'; b3.style.display = o3 ? 'none' : 'flex'; this.querySelector('span').textContent = o3 ? '＋' : '−'; if(!o3) setTimeout(function(){ b3.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 40);">
+                  <b>Любимое / предпочтения</b>
+                  <span style="font-size: 20px; line-height: 1;">${item.fav_link ? '−' : '＋'}</span>
+                </button>
+                <div id="editFavIslandBody" style="display: ${item.fav_link ? 'flex' : 'none'}; flex-direction: column; gap: 8px;">
+                  <input type="text" id="ed_fav_link" value="${esc(item.fav_link)}" placeholder="Например: светлые оттенки, минимализм, конкретный бренд..." style="${inputStyle}">
                 </div>
-                <input type="file" id="editExFileInput" accept="image/*" multiple style="display: none;" onchange="uploadExcludeFiles(this.files, 'editExPreviewGallery', 'editExPasteStatus')">
+              </div>
+
+              <div class="form-island">
+                <button type="button" class="form-island-toggle" style="color: #e53e3e;"
+                  onclick="var b4 = document.getElementById('editExIslandBody'); var o4 = b4.style.display === 'flex'; b4.style.display = o4 ? 'none' : 'flex'; this.querySelector('span').textContent = o4 ? '＋' : '−'; if(!o4) setTimeout(function(){ b4.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 40);">
+                  <b>Исключения и антипримеры</b>
+                  <span style="font-size: 20px; line-height: 1;">${(item.exclude || item.exclude_image) ? '−' : '＋'}</span>
+                </button>
+                <div id="editExIslandBody" style="display: ${(item.exclude || item.exclude_image) ? 'flex' : 'none'}; flex-direction: column; gap: 10px;">
+                  <input type="text" id="ed_exclude" value="${esc(item.exclude)}" placeholder="Например: без резких запахов, не тёмный цвет..." style="${inputStyle}">
+                  <div>
+                    <p style="font-size: 14px; opacity: 0.85; margin-bottom: 4px;">Фото-антипримеры (как точно не надо):</p>
+                    <div style="border-radius: 12px; padding: 10px; text-align: center; background: rgba(229, 62, 62, 0.14); cursor: pointer;" onclick="document.getElementById('editExFileInput').click()">
+                      <span id="editExPasteStatus" style="font-size: 14px;">Нажмите сюда или выберите файлы</span>
+                      <div id="editExPreviewGallery" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px;"></div>
+                    </div>
+                    <input type="file" id="editExFileInput" accept="image/*" multiple style="display: none;" onchange="uploadExcludeFiles(this.files, 'editExPreviewGallery', 'editExPasteStatus')">
+                  </div>
+                </div>
               </div>
             </div>
           </div>
